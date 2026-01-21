@@ -29,3 +29,32 @@ export function fetchGetUserInfo() {
     }
   })
 }
+
+/**
+ * 修改密码
+ * @param params 密码修改参数
+ * @returns 修改结果
+ */
+export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
+  return request.post<Api.Common.Response>({
+    url: '/user/updatePassword',
+    params,
+    showSuccessMessage: true,
+    showErrorMessage: true
+  })
+}
+
+
+/**
+ * 更新用户信息
+ * @param params 用户信息参数
+ * @returns 更新结果
+ */
+export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
+  return request.put<Api.Common.Response>({
+    url: '/user/update',
+    params,
+    showSuccessMessage: true,
+    showErrorMessage: true
+  })
+}
