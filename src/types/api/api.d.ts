@@ -56,6 +56,16 @@ declare namespace Api {
       total: number
     }
 
+    /** 通用响应结构 */
+    interface Response<T = unknown> {
+      /** 状态码 */
+      code: number
+      /** 消息 */
+      message: string
+      /** 数据 */
+      data: T
+    }
+
     /** 启用状态 */
     type EnableStatus = '1' | '2'
   }
@@ -86,7 +96,39 @@ declare namespace Api {
     interface UserInfo {
       id: string
       username: string
+      email: string
+      phone: string
+      address: string
+      avatar: string
       roles: string[]
+    }
+
+    /** 修改密码参数 */
+    interface ChangePasswordParams {
+      /** 当前密码 */
+      oldPassword: string
+      /** 新密码 */
+      newPassword: string
+    }
+
+    /** 更新用户信息参数 */
+    interface UpdateUserParams {
+      /** 用户名 */
+      username?: string
+      /** 邮箱 */
+      email?: string
+      /** 手机号 */
+      phone?: string
+      /** 地址 */
+      address?: string
+      /** 性别 */
+      sex?: string
+      /** 昵称 */
+      nikeName?: string
+      /** 真实姓名 */
+      realName?: string
+      /** 个人介绍 */
+      des?: string
     }
   }
 

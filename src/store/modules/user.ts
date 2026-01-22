@@ -42,6 +42,7 @@ import { setPageTitle } from '@/utils/router'
 import { resetRouterState } from '@/router/guards/beforeEach'
 import { useMenuStore } from './menu'
 import { StorageConfig } from '@/utils/storage/storage-config'
+import { fetchGetUserInfo } from '@/api/auth'
 
 /**
  * 用户状态管理
@@ -203,6 +204,16 @@ export const useUserStore = defineStore(
       localStorage.removeItem(StorageConfig.LAST_USER_ID_KEY)
     }
 
+    /**
+     * 获取用户信息并更新到状态
+     * 用于刷新用户信息
+     */
+    const getUserInfoAction = async () => {
+      const userData = await fetchGetUserInfo()
+      setUserInfo(userData)
+      checkAndClearWorktabs()
+    }
+
     return {
       language,
       isLogin,
@@ -223,7 +234,8 @@ export const useUserStore = defineStore(
       setLockPassword,
       setToken,
       logOut,
-      checkAndClearWorktabs
+      checkAndClearWorktabs,
+      getUserInfoAction
     }
   },
   {
