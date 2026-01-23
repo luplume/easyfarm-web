@@ -8,6 +8,7 @@
       :model="modelValue"
       :label-position="labelPosition"
       v-bind="{ ...$attrs }"
+      @keyup.enter.native="handleSearch"
     >
       <ElRow :gutter="gutter">
         <ElCol

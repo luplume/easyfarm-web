@@ -42,10 +42,8 @@
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve([
-          { label: '在线', value: '1' },
-          { label: '离线', value: '2' },
-          { label: '异常', value: '3' },
-          { label: '注销', value: '4' }
+          { label: '启用', value: '1' },
+          { label: '禁用', value: '0' }
         ])
       }, 1000)
     })
@@ -59,20 +57,20 @@
   const formItems = computed(() => [
     {
       label: '用户名',
-      key: 'userName',
+      key: 'username',
       type: 'input',
       placeholder: '请输入用户名',
       clearable: true
     },
     {
       label: '手机号',
-      key: 'userPhone',
+      key: 'phone',
       type: 'input',
       props: { placeholder: '请输入手机号', maxlength: '11' }
     },
     {
       label: '邮箱',
-      key: 'userEmail',
+      key: 'email',
       type: 'input',
       props: { placeholder: '请输入邮箱' }
     },
@@ -82,12 +80,13 @@
       type: 'select',
       props: {
         placeholder: '请选择状态',
-        options: statusOptions.value
+        options: statusOptions.value,
+        clearable: true
       }
     },
     {
       label: '性别',
-      key: 'userGender',
+      key: 'gender',
       type: 'radiogroup',
       props: {
         options: [

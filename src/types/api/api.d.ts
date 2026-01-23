@@ -140,18 +140,18 @@ declare namespace Api {
     /** 用户列表项 */
     interface UserListItem {
       id: number
+      username: string
+      gender: string
+      nickName: string
+      phone: string
+      email: string
       avatar: string
       status: string
-      userName: string
-      userGender: string
-      nickName: string
-      userPhone: string
-      userEmail: string
       userRoles: string[]
       createBy: string
-      createTime: string
+      createdTime: string
       updateBy: string
-      updateTime: string
+      updatedTime: string
     }
 
     /** 用户搜索参数 */

@@ -43,7 +43,6 @@
 
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
-  import { ACCOUNT_TABLE_DATA } from '@/mock/temp/formData'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetUserList } from '@/api/system-manage'
   import UserSearch from './modules/user-search.vue'
@@ -65,19 +64,17 @@
 
   // 搜索表单
   const searchForm = ref({
-    userName: undefined,
-    userGender: undefined,
-    userPhone: undefined,
-    userEmail: undefined,
-    status: '1'
+    username: undefined,
+    gender: undefined,
+    phone: undefined,
+    email: undefined,
+    status: undefined
   })
 
   // 用户状态配置
   const USER_STATUS_CONFIG = {
-    '1': { type: 'success' as const, text: '在线' },
-    '2': { type: 'info' as const, text: '离线' },
-    '3': { type: 'warning' as const, text: '异常' },
-    '4': { type: 'danger' as const, text: '注销' }
+    '1': { type: 'success' as const, text: '启用' },
+    '0': { type: 'danger' as const, text: '禁用' }
   } as const
 
   /**
@@ -122,7 +119,8 @@
         { type: 'selection' }, // 勾选列
         { type: 'index', width: 60, label: '序号' }, // 序号
         {
-          prop: 'userInfo',
+          prop: 'username',
+          // prop: 'userInfo',
           label: '用户名',
           width: 280,
           // visible: false, // 默认是否显示列
@@ -136,19 +134,22 @@
                 previewTeleported: true
               }),
               h('div', { class: 'ml-2' }, [
-                h('p', { class: 'user-name' }, row.userName),
-                h('p', { class: 'email' }, row.userEmail)
+                h('p', { class: 'user-name' }, row.username),
+                h('p', { class: 'email' }, row.email)
               ])
             ])
           }
         },
         {
-          prop: 'userGender',
+          prop: 'gender',
           label: '性别',
           sortable: true,
-          formatter: (row) => row.userGender
+          formatter: (row) => {
+            const gender = Number(row.gender)
+            return gender === 1 ? '男' : gender === 2 ? '女' : ''
+          }
         },
-        { prop: 'userPhone', label: '手机号' },
+        { prop: 'phone', label: '手机号' },
         {
           prop: 'status',
           label: '状态',
@@ -158,7 +159,7 @@
           }
         },
         {
-          prop: 'createTime',
+          prop: 'createdTime',
           label: '创建日期',
           sortable: true
         },
@@ -183,7 +184,7 @@
     },
     // 数据处理
     transform: {
-      // 数据转换器 - 替换头像
+      // 数据转换器
       dataTransformer: (records) => {
         // 类型守卫检查
         if (!Array.isArray(records)) {
@@ -191,11 +192,11 @@
           return []
         }
 
-        // 使用本地头像替换接口返回的头像
-        return records.map((item, index: number) => {
+        // 处理头像，为空时使用默认头像
+        return records.map((item) => {
           return {
             ...item,
-            avatar: ACCOUNT_TABLE_DATA[index % ACCOUNT_TABLE_DATA.length].avatar
+            avatar: item.avatar || '/assets/images/avatar/default-avatar.png'
           }
         })
       }

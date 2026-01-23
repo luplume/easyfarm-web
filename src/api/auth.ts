@@ -44,7 +44,6 @@ export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
   })
 }
 
-
 /**
  * 更新用户信息
  * @param params 用户信息参数
