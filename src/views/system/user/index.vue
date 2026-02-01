@@ -65,10 +65,10 @@
   // 搜索表单
   const searchForm = ref({
     username: undefined,
-    gender: undefined,
     phone: undefined,
     email: undefined,
-    status: undefined
+    status: undefined,
+    role_id: undefined
   })
 
   // 用户状态配置
@@ -107,7 +107,7 @@
       apiFn: fetchGetUserList,
       apiParams: {
         current: 1,
-        size: 20,
+        size: 10,
         ...searchForm.value
       },
       // 自定义分页字段映射，未设置时将使用全局配置 tableConfig.ts 中的 paginationKey
@@ -141,12 +141,22 @@
           }
         },
         {
-          prop: 'gender',
-          label: '性别',
-          sortable: true,
+          prop: 'roles',
+          label: '角色',
+          width: 200,
           formatter: (row) => {
-            const gender = Number(row.gender)
-            return gender === 1 ? '男' : gender === 2 ? '女' : ''
+            if (!row.roles || row.roles.length === 0) {
+              return '-'
+            }
+            return h(
+              'div',
+              {
+                class: 'flex flex-wrap gap-1'
+              },
+              row.roles.map((role) => {
+                return h(ElTag, { type: 'info' }, () => role.name)
+              })
+            )
           }
         },
         { prop: 'phone', label: '手机号' },

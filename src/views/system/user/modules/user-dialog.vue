@@ -41,6 +41,8 @@
 <script setup lang="ts">
   import { ROLE_LIST_DATA } from '@/mock/temp/formData'
   import type { FormInstance, FormRules } from 'element-plus'
+  import { ElMessage } from 'element-plus'
+  import { fetchAddUser } from '@/api/system-manage'
 
   interface Props {
     visible: boolean
@@ -101,10 +103,10 @@
     const row = props.userData
 
     Object.assign(formData, {
-      username: isEdit && row ? row.userName || '' : '',
-      phone: isEdit && row ? row.userPhone || '' : '',
-      gender: isEdit && row ? row.userGender || '男' : '男',
-      role: isEdit && row ? (Array.isArray(row.userRoles) ? row.userRoles : []) : []
+      username: isEdit && row ? row.username || '' : '',
+      phone: isEdit && row ? row.phone || '' : '',
+      gender: isEdit && row ? row.gender || '男' : '男',
+      role: isEdit && row ? (Array.isArray(row.roles) ? row.roles : []) : []
     })
   }
 
@@ -132,11 +134,31 @@
   const handleSubmit = async () => {
     if (!formRef.value) return
 
-    await formRef.value.validate((valid) => {
+    await formRef.value.validate(async (valid) => {
       if (valid) {
-        ElMessage.success(dialogType.value === 'add' ? '添加成功' : '更新成功')
-        dialogVisible.value = false
-        emit('submit')
+        try {
+          // 只传递后端需要的字段
+          const userData = {
+            username: formData.username,
+            phone: formData.phone,
+            gender: formData.gender,
+            role: formData.role
+          }
+
+          if (dialogType.value === 'add') {
+            await fetchAddUser(userData as any)
+            ElMessage.success('添加成功')
+          } else {
+            // 编辑功能后续实现
+            ElMessage.success('更新成功')
+          }
+
+          dialogVisible.value = false
+          emit('submit')
+        } catch (error) {
+          console.error('提交失败:', error)
+          ElMessage.error(dialogType.value === 'add' ? '添加失败' : '更新失败')
+        }
       }
     })
   }

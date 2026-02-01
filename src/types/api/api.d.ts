@@ -147,7 +147,12 @@ declare namespace Api {
       email: string
       avatar: string
       status: string
-      userRoles: string[]
+      roles: Array<{
+        id: number
+        code: string
+        name: string
+        description: string
+      }>
       createBy: string
       createdTime: string
       updateBy: string
@@ -156,9 +161,59 @@ declare namespace Api {
 
     /** 用户搜索参数 */
     type UserSearchParams = Partial<
-      Pick<UserListItem, 'id' | 'userName' | 'userGender' | 'userPhone' | 'userEmail' | 'status'> &
-        Api.Common.CommonSearchParams
+      Pick<UserListItem, 'id' | 'username' | 'status'> & {
+        /** 角色ID */
+        roleId?: number
+        /** 手机号 */
+        phone?: string
+        /** 邮箱 */
+        email?: string
+      } & Api.Common.CommonSearchParams
     >
+
+    /** 新增用户参数 */
+    interface UserAddParams {
+      /** 用户名 */
+      username: string
+      /** 密码 */
+      password: string
+      /** 邮箱 */
+      email?: string
+      /** 手机号 */
+      phone: string
+      /** 性别 */
+      gender: string
+      /** 昵称 */
+      nickName?: string
+      /** 头像 */
+      avatar?: string
+      /** 状态 */
+      status?: string
+      /** 角色列表 */
+      role: string[]
+    }
+
+    /** 更新用户参数 */
+    interface UserUpdateParams {
+      /** 用户ID */
+      id: number
+      /** 用户名 */
+      username?: string
+      /** 邮箱 */
+      email?: string
+      /** 手机号 */
+      phone?: string
+      /** 性别 */
+      gender?: string
+      /** 昵称 */
+      nickName?: string
+      /** 头像 */
+      avatar?: string
+      /** 状态 */
+      status?: string
+      /** 角色列表 */
+      role?: string[]
+    }
 
     /** 角色列表 */
     type RoleList = Api.Common.PaginatedResponse<RoleListItem>

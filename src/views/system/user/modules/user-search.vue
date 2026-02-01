@@ -11,6 +11,8 @@
 </template>
 
 <script setup lang="ts">
+  import { ref, computed, onMounted } from 'vue'
+  import { fetchGetRoleList } from '@/api/system-manage'
   interface Props {
     modelValue: Record<string, any>
   }
@@ -53,6 +55,30 @@
     statusOptions.value = await fetchStatusOptions()
   })
 
+  // 动态角色选项
+  const roleOptions = ref<{ label: string; value: string; disabled?: boolean }[]>([])
+
+  // 获取角色列表
+  async function fetchRoleOptions() {
+    try {
+      const response = await fetchGetRoleList({ current: 1, size: 100 })
+      if (Array.isArray(response)) {
+        roleOptions.value = response.map((role: any) => ({
+          label: role.roleName,
+          value: role.id
+        }))
+      }
+    } catch (error) {
+      console.error('获取角色列表失败:', error)
+      roleOptions.value = []
+    }
+  }
+
+  onMounted(async () => {
+    await fetchStatusOptions()
+    await fetchRoleOptions()
+  })
+
   // 表单配置
   const formItems = computed(() => [
     {
@@ -85,14 +111,13 @@
       }
     },
     {
-      label: '性别',
-      key: 'gender',
-      type: 'radiogroup',
+      label: '角色',
+      key: 'role_id',
+      type: 'select',
       props: {
-        options: [
-          { label: '男', value: '1' },
-          { label: '女', value: '2' }
-        ]
+        placeholder: '请选择角色',
+        options: roleOptions.value,
+        clearable: true
       }
     }
   ])

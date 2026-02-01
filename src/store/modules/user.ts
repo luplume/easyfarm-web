@@ -80,6 +80,14 @@ export const useUserStore = defineStore(
      * @param newInfo 新的用户信息
      */
     const setUserInfo = (newInfo: Api.Auth.UserInfo) => {
+      // 将后端返回的角色对象数组转换为字符串数组（只保留code属性）
+      if (
+        Array.isArray(newInfo.roles) &&
+        newInfo.roles.length > 0 &&
+        typeof newInfo.roles[0] === 'object'
+      ) {
+        newInfo.roles = (newInfo.roles as any[]).map((role) => role.code)
+      }
       info.value = newInfo
     }
 

@@ -1,5 +1,5 @@
 import request from '@/utils/http'
-import { useUserStore } from '@/store/modules/user'
+// import { useUserStore } from '@/store/modules/user'
 
 /**
  * 登录
@@ -20,13 +20,8 @@ export function fetchLogin(params: Api.Auth.LoginParams) {
  * @returns 用户信息
  */
 export function fetchGetUserInfo() {
-  const userStore = useUserStore()
-
   return request.get<Api.Auth.UserInfo>({
-    url: '/user/info',
-    params: {
-      token: userStore.accessToken
-    }
+    url: '/user/info'
   })
 }
 
