@@ -22,7 +22,7 @@
         />
       </ElFormItem>
       <ElFormItem label="启用">
-        <ElSwitch v-model="form.enabled" />
+        <ElSwitch v-model="form.status" :active-value="1" :inactive-value="0" />
       </ElFormItem>
     </ElForm>
     <template #footer>
@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
+  import { fetchAddRole, fetchUpdateRole } from '@/api/system-manage'
 
   type RoleListItem = Api.SystemManage.RoleListItem
 
@@ -84,13 +85,13 @@
   /**
    * 表单数据
    */
-  const form = reactive<RoleListItem>({
-    roleId: 0,
+  const form = reactive({
+    id: 0,
     roleName: '',
     roleCode: '',
     description: '',
-    createTime: '',
-    enabled: true
+    createdTime: '',
+    status: 1
   })
 
   /**
@@ -123,12 +124,12 @@
       Object.assign(form, props.roleData)
     } else {
       Object.assign(form, {
-        roleId: 0,
+        id: 0,
         roleName: '',
         roleCode: '',
         description: '',
-        createTime: '',
-        enabled: true
+        createdTime: '',
+        status: 1
       })
     }
   }
@@ -150,9 +151,15 @@
 
     try {
       await formRef.value.validate()
-      // TODO: 调用新增/编辑接口
-      const message = props.dialogType === 'add' ? '新增成功' : '修改成功'
-      ElMessage.success(message)
+
+      if (props.dialogType === 'add') {
+        await fetchAddRole(form as any)
+        ElMessage.success('新增成功')
+      } else {
+        await fetchUpdateRole(form as any)
+        ElMessage.success('修改成功')
+      }
+
       emit('success')
       handleClose()
     } catch (error) {

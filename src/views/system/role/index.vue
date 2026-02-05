@@ -39,7 +39,7 @@
     </ElCard>
 
     <!-- 角色编辑弹窗 -->
-    <RoleEditDialog
+    <RoleDialog
       v-model="dialogVisible"
       :dialog-type="dialogType"
       :role-data="currentRoleData"
@@ -58,10 +58,10 @@
 <script setup lang="ts">
   import { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetRoleList } from '@/api/system-manage'
+  import { fetchGetRoleList, fetchDeleteRole } from '@/api/system-manage'
   import ArtButtonMore from '@/components/core/forms/art-button-more/index.vue'
   import RoleSearch from './modules/role-search.vue'
-  import RoleEditDialog from './modules/role-edit-dialog.vue'
+  import RoleDialog from './modules/role-dialog.vue'
   import RolePermissionDialog from './modules/role-permission-dialog.vue'
   import { ElTag, ElMessageBox } from 'element-plus'
 
@@ -74,7 +74,7 @@
     roleName: undefined,
     roleCode: undefined,
     description: undefined,
-    enabled: undefined,
+    status: undefined,
     daterange: undefined
   })
 
@@ -102,13 +102,13 @@
       apiFn: fetchGetRoleList,
       apiParams: {
         current: 1,
-        size: 20
+        size: 10
       },
       // 排除 apiParams 中的属性
       excludeParams: ['daterange'],
       columnsFactory: () => [
         {
-          prop: 'roleId',
+          prop: 'id',
           label: '角色ID',
           width: 100
         },
@@ -129,11 +129,11 @@
           showOverflowTooltip: true
         },
         {
-          prop: 'enabled',
+          prop: 'status',
           label: '角色状态',
           width: 100,
           formatter: (row) => {
-            const statusConfig = row.enabled
+            const statusConfig = row.status
               ? { type: 'success', text: '启用' }
               : { type: 'warning', text: '禁用' }
             return h(
@@ -144,7 +144,7 @@
           }
         },
         {
-          prop: 'createTime',
+          prop: 'createdTime',
           label: '创建日期',
           width: 180,
           sortable: true
@@ -230,8 +230,8 @@
       cancelButtonText: '取消',
       type: 'warning'
     })
-      .then(() => {
-        // TODO: 调用删除接口
+      .then(async () => {
+        await fetchDeleteRole(row.id)
         ElMessage.success('删除成功')
         refreshData()
       })

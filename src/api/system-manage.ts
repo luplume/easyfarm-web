@@ -12,7 +12,7 @@ export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
 // 获取角色列表
 export function fetchGetRoleList(params: Api.SystemManage.RoleSearchParams) {
   return request.get<Api.SystemManage.RoleList>({
-    url: '/role/list',
+    url: '/role/page',
     params
   })
 }
@@ -25,17 +25,40 @@ export function fetchGetMenuList() {
 }
 
 // 新增用户
-export function fetchAddUser(data: Api.SystemManage.UserAddParams) {
+export function fetchAddUser(params: Api.SystemManage.UserAddParams) {
   return request.post({
     url: '/user/add',
-    data
+    params
   })
 }
 
 // 更新用户
-export function fetchUpdateUser(data: Api.SystemManage.UserUpdateParams) {
+export function fetchUpdateUser(params: Api.SystemManage.UserUpdateParams) {
   return request.put({
     url: '/user/update',
-    data
+    params
+  })
+}
+
+// 新增角色
+export function fetchAddRole(params: Api.SystemManage.RoleAddParams) {
+  return request.post({
+    url: '/role/add',
+    params
+  })
+}
+
+// 更新角色
+export function fetchUpdateRole(params: Api.SystemManage.RoleUpdateParams) {
+  return request.put({
+    url: '/role/update',
+    params
+  })
+}
+
+// 删除角色
+export function fetchDeleteRole(id: number) {
+  return request.del({
+    url: `/role/${id}`
   })
 }

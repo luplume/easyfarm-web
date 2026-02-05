@@ -85,14 +85,6 @@ declare namespace Api {
     }
 
     /** 用户信息 */
-    // interface UserInfo {
-    //   buttons: string[]
-    //   roles: string[]
-    //   userId: number
-    //   userName: string
-    //   email: string
-    //   avatar?: string
-    // }
     interface UserInfo {
       id: string
       username: string
@@ -220,18 +212,24 @@ declare namespace Api {
 
     /** 角色列表项 */
     interface RoleListItem {
-      roleId: number
+      id: number
       roleName: string
       roleCode: string
       description: string
-      enabled: boolean
-      createTime: string
+      status: boolean
+      createdTime: string
     }
 
     /** 角色搜索参数 */
     type RoleSearchParams = Partial<
-      Pick<RoleListItem, 'roleId' | 'roleName' | 'roleCode' | 'description' | 'enabled'> &
+      Pick<RoleListItem, 'id' | 'roleName' | 'roleCode' | 'description' | 'status'> &
         Api.Common.CommonSearchParams
     >
+
+    /** 角色新增参数 */
+    type RoleAddParams = Pick<RoleListItem, 'roleName' | 'roleCode' | 'description' | 'status'>
+
+    /** 角色更新参数 */
+    type RoleUpdateParams = RoleListItem
   }
 }
