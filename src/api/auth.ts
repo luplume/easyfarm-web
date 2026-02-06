@@ -52,3 +52,17 @@ export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
     showErrorMessage: true
   })
 }
+
+/**
+ * 更新当前用户信息
+ * @param params 用户信息参数
+ * @returns 更新结果
+ */
+export function fetchCurrentUpdateUser(params: Api.Auth.UpdateUserParams) {
+  return request.put<Api.Common.Response>({
+    url: '/user/currentUpdate',
+    params,
+    showSuccessMessage: true,
+    showErrorMessage: true
+  })
+}

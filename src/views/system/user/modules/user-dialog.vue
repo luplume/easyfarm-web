@@ -5,26 +5,27 @@
     width="30%"
     align-center
   >
-    <ElForm ref="formRef" :model="formData" :rules="rules" label-width="80px">
+    <ElForm ref="formRef" :model="form" :rules="rules" label-width="80px">
       <ElFormItem label="用户名" prop="username">
-        <ElInput v-model="formData.username" placeholder="请输入用户名" />
+        <ElInput v-model="form.username" placeholder="请输入用户名" />
       </ElFormItem>
       <ElFormItem label="手机号" prop="phone">
-        <ElInput v-model="formData.phone" placeholder="请输入手机号" />
+        <ElInput v-model="form.phone" placeholder="请输入手机号" />
       </ElFormItem>
       <ElFormItem label="性别" prop="gender">
-        <ElSelect v-model="formData.gender">
+        <ElSelect v-model="form.gender">
           <ElOption label="男" value="男" />
           <ElOption label="女" value="女" />
         </ElSelect>
       </ElFormItem>
-      <ElFormItem label="角色" prop="role">
-        <ElSelect v-model="formData.role" multiple>
+      <ElFormItem label="角色" prop="roleIds">
+        <ElSelect v-model="form.roleIds" multiple>
           <ElOption
             v-for="role in roleList"
-            :key="role.roleCode"
-            :value="role.roleCode"
+            :key="role.id"
+            :value="role.id"
             :label="role.roleName"
+            :disabled="role.id === CONSUMER_ID"
           />
         </ElSelect>
       </ElFormItem>
@@ -39,10 +40,9 @@
 </template>
 
 <script setup lang="ts">
-  import { ROLE_LIST_DATA } from '@/mock/temp/formData'
   import type { FormInstance, FormRules } from 'element-plus'
   import { ElMessage } from 'element-plus'
-  import { fetchAddUser } from '@/api/system-manage'
+  import { fetchAddUser, fetchGetRoleList, fetchUpdateUser } from '@/api/system-manage'
 
   interface Props {
     visible: boolean
@@ -59,7 +59,7 @@
   const emit = defineEmits<Emits>()
 
   // 角色列表数据
-  const roleList = ref(ROLE_LIST_DATA)
+  const roleList = ref<Api.SystemManage.RoleListItem[]>([])
 
   // 对话框显示控制
   const dialogVisible = computed({
@@ -67,17 +67,36 @@
     set: (value) => emit('update:visible', value)
   })
 
+  // 获取角色列表
+  const fetchRoleOptions = async () => {
+    try {
+      const response = await fetchGetRoleList({ current: 1, size: 100 })
+      if (response?.records && Array.isArray(response.records)) {
+        roleList.value = response.records
+      }
+    } catch (error) {
+      console.error('获取角色列表失败:', error)
+      ElMessage.error('获取角色列表失败')
+    }
+  }
+
   const dialogType = computed(() => props.type)
 
   // 表单实例
   const formRef = ref<FormInstance>()
 
+  // 消费者角色ID
+  const SUPER_ID = 1
+  const ADMIN_ID = 2
+  const CONSUMER_ID = 3
+  const FARMER_ID = 4
+
   // 表单数据
-  const formData = reactive({
+  const form = reactive({
     username: '',
     phone: '',
     gender: '男',
-    role: [] as string[]
+    roleIds: [] as number[]
   })
 
   // 表单验证规则
@@ -91,7 +110,7 @@
       { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
     ],
     gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
-    role: [{ required: true, message: '请选择角色', trigger: 'blur' }]
+    roleIds: [{ required: false, message: '请选择角色', trigger: 'blur' }]
   }
 
   /**
@@ -102,11 +121,16 @@
     const isEdit = props.type === 'edit' && props.userData
     const row = props.userData
 
-    Object.assign(formData, {
+    Object.assign(form, {
       username: isEdit && row ? row.username || '' : '',
       phone: isEdit && row ? row.phone || '' : '',
       gender: isEdit && row ? row.gender || '男' : '男',
-      role: isEdit && row ? (Array.isArray(row.roles) ? row.roles : []) : []
+      roleIds:
+        isEdit && row
+          ? Array.isArray(row.roles)
+            ? row.roles.map((role) => role.id)
+            : []
+          : [CONSUMER_ID]
     })
   }
 
@@ -118,6 +142,7 @@
     () => [props.visible, props.type, props.userData],
     ([visible]) => {
       if (visible) {
+        fetchRoleOptions()
         initFormData()
         nextTick(() => {
           formRef.value?.clearValidate()
@@ -125,6 +150,31 @@
       }
     },
     { immediate: true }
+  )
+
+  /**
+   * 监听角色选择变化
+   * 默认选择消费者，当选择管理员时清除消费者
+   */
+  watch(
+    () => [...form.roleIds],
+    (newRoleIds) => {
+      // 检查是否选择了超级管理员或普通管理员
+      const hasAdminRole = newRoleIds.some((roleId) => roleId === SUPER_ID || roleId === ADMIN_ID)
+
+      if (hasAdminRole) {
+        // 如果选择了管理员角色，自动移除消费者角色
+        const index = newRoleIds.indexOf(CONSUMER_ID)
+        if (index > -1) {
+          form.roleIds = newRoleIds.filter(
+            (roleId) => roleId !== CONSUMER_ID && roleId !== FARMER_ID
+          )
+        }
+      } else if (newRoleIds.length === 0) {
+        // 如果没有选择任何角色，自动恢复消费者角色
+        form.roleIds = [CONSUMER_ID]
+      }
+    }
   )
 
   /**
@@ -137,19 +187,15 @@
     await formRef.value.validate(async (valid) => {
       if (valid) {
         try {
-          // 只传递后端需要的字段
-          const userData = {
-            username: formData.username,
-            phone: formData.phone,
-            gender: formData.gender,
-            role: formData.role
-          }
-
           if (dialogType.value === 'add') {
-            await fetchAddUser(userData as any)
+            await fetchAddUser(form as any)
             ElMessage.success('添加成功')
           } else {
-            // 编辑功能后续实现
+            // 编辑用户
+            await fetchUpdateUser({
+              ...form,
+              id: props.userData?.id
+            } as any)
             ElMessage.success('更新成功')
           }
 

@@ -51,10 +51,6 @@
     })
   }
 
-  onMounted(async () => {
-    statusOptions.value = await fetchStatusOptions()
-  })
-
   // 动态角色选项
   const roleOptions = ref<{ label: string; value: string; disabled?: boolean }[]>([])
 
@@ -62,8 +58,8 @@
   async function fetchRoleOptions() {
     try {
       const response = await fetchGetRoleList({ current: 1, size: 100 })
-      if (Array.isArray(response)) {
-        roleOptions.value = response.map((role: any) => ({
+      if (response?.records && Array.isArray(response.records)) {
+        roleOptions.value = response.records.map((role: any) => ({
           label: role.roleName,
           value: role.id
         }))

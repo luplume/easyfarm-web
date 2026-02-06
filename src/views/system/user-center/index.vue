@@ -156,7 +156,7 @@
 <script setup lang="ts">
   import { useUserStore } from '@/store/modules/user'
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchChangePassword, fetchUpdateUser } from '@/api/auth'
+  import { fetchChangePassword, fetchCurrentUpdateUser } from '@/api/auth'
 
   defineOptions({ name: 'UserCenter' })
 
@@ -291,10 +291,11 @@
           try {
             // 只传递后端能够处理的字段
             const updateData = {
+              username: form.realName,
               email: form.email,
               phone: form.phone
             }
-            await fetchUpdateUser(updateData)
+            await fetchCurrentUpdateUser(updateData)
             // 更新用户信息到store
             await userStore.getUserInfoAction()
             // 重新同步用户信息到表单
