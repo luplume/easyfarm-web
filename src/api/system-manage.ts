@@ -62,3 +62,10 @@ export function fetchDeleteRole(id: number) {
     url: `/role/${id}`
   })
 }
+
+// 删除用户
+export function fetchDeleteUser(id: number) {
+  return request.del({
+    url: `/user/${id}`
+  })
+}

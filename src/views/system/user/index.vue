@@ -44,7 +44,7 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetUserList } from '@/api/system-manage'
+  import { fetchGetUserList, fetchDeleteUser } from '@/api/system-manage'
   import UserSearch from './modules/user-search.vue'
   import UserDialog from './modules/user-dialog.vue'
   import { ElTag, ElMessageBox, ElImage } from 'element-plus'
@@ -100,7 +100,8 @@
     resetSearchParams,
     handleSizeChange,
     handleCurrentChange,
-    refreshData
+    refreshData,
+    refreshRemove
   } = useTable({
     // 核心配置
     core: {
@@ -245,8 +246,15 @@
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'error'
-    }).then(() => {
-      ElMessage.success('注销成功')
+    }).then(async () => {
+      try {
+        await fetchDeleteUser(row.id)
+        ElMessage.success('注销成功')
+        refreshRemove() // 删除后刷新，保持当前页并智能处理空页面
+      } catch (error) {
+        console.error('删除失败:', error)
+        ElMessage.error('注销失败')
+      }
     })
   }
 
@@ -257,6 +265,7 @@
     try {
       dialogVisible.value = false
       currentUserData.value = {}
+      refreshData() // 刷新列表数据
     } catch (error) {
       console.error('提交失败:', error)
     }
