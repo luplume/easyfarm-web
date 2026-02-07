@@ -20,13 +20,26 @@
       </ElFormItem>
       <ElFormItem label="角色" prop="roleIds">
         <ElSelect v-model="form.roleIds" multiple>
-          <ElOption
-            v-for="role in roleList"
-            :key="role.id"
-            :value="role.id"
-            :label="role.roleName"
-            :disabled="role.id === CONSUMER_ID"
-          />
+          <!-- 管理员组 -->
+          <ElOptionGroup label="管理员">
+            <ElOption
+              v-for="role in roleList.filter(
+                (r) => r.id === ROLE.SUPER_ADMIN || r.id === ROLE.ADMIN
+              )"
+              :key="role.id"
+              :value="role.id"
+              :label="role.roleName"
+            />
+          </ElOptionGroup>
+          <!-- 普通用户组 -->
+          <ElOptionGroup label="普通用户">
+            <ElOption
+              v-for="role in roleList.filter((r) => r.id === ROLE.CONSUMER || r.id === ROLE.FARMER)"
+              :key="role.id"
+              :value="role.id"
+              :label="role.roleName"
+            />
+          </ElOptionGroup>
         </ElSelect>
       </ElFormItem>
     </ElForm>
@@ -52,11 +65,20 @@
 
   interface Emits {
     (e: 'update:visible', value: boolean): void
+
     (e: 'submit'): void
   }
 
   const props = defineProps<Props>()
   const emit = defineEmits<Emits>()
+
+  // 角色常量定义
+  const ROLE = {
+    SUPER_ADMIN: 1, // 超级管理员
+    ADMIN: 2, // 普通管理员
+    CONSUMER: 3, // 消费者
+    FARMER: 4 // 农户
+  }
 
   // 角色列表数据
   const roleList = ref<Api.SystemManage.RoleListItem[]>([])
@@ -85,12 +107,6 @@
   // 表单实例
   const formRef = ref<FormInstance>()
 
-  // 消费者角色ID
-  const SUPER_ID = 1
-  const ADMIN_ID = 2
-  const CONSUMER_ID = 3
-  const FARMER_ID = 4
-
   // 表单数据
   const form = reactive({
     username: '',
@@ -110,7 +126,7 @@
       { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
     ],
     gender: [{ required: true, message: '请选择性别', trigger: 'blur' }],
-    roleIds: [{ required: false, message: '请选择角色', trigger: 'blur' }]
+    roleIds: [{ required: true, message: '请选择角色', trigger: 'blur' }]
   }
 
   /**
@@ -126,13 +142,52 @@
       phone: isEdit && row ? row.phone || '' : '',
       gender: isEdit && row ? row.gender || '男' : '男',
       roleIds:
-        isEdit && row
-          ? Array.isArray(row.roles)
-            ? row.roles.map((role) => role.id)
-            : []
-          : [CONSUMER_ID]
+        isEdit && row ? (Array.isArray(row.roles) ? row.roles.map((role) => role.id) : []) : []
     })
   }
+
+  /**
+   * 监听角色选择变化
+   * 实现选择农户时自动添加消费者角色，选择其他角色时只能选择一个
+   */
+  watch(
+    () => form.roleIds,
+    (newVal = []) => {
+      if (newVal.length === 0) return
+
+      // 检查是否选择了其他角色（非农户和消费者）
+      const otherRoles = newVal.filter((id) => id !== ROLE.FARMER && id !== ROLE.CONSUMER)
+      // 检查是否选择了农户角色
+      const hasFarmer = newVal.includes(ROLE.FARMER)
+      // 检查是否选择了消费者角色
+      const hasConsumer = newVal.includes(ROLE.CONSUMER)
+
+      let finalRoles: number[] = []
+
+      if (otherRoles.length > 0) {
+        // 如果选择了其他角色，只保留最新选择的角色
+        finalRoles = [newVal[newVal.length - 1]]
+      } else if (hasFarmer) {
+        // 选择了农户角色，确保同时选择消费者角色
+        finalRoles = [ROLE.CONSUMER, ROLE.FARMER]
+      } else if (hasConsumer) {
+        // 只选择了消费者角色
+        finalRoles = [ROLE.CONSUMER]
+      }
+
+      // 数组比较方法
+      const isSame =
+        finalRoles.length === form.roleIds.length &&
+        finalRoles.every((role, index) => role === form.roleIds[index])
+
+      if (!isSame) {
+        nextTick(() => {
+          form.roleIds = finalRoles
+        })
+      }
+    },
+    { deep: true }
+  )
 
   /**
    * 监听对话框状态变化
@@ -150,31 +205,6 @@
       }
     },
     { immediate: true }
-  )
-
-  /**
-   * 监听角色选择变化
-   * 默认选择消费者，当选择管理员时清除消费者
-   */
-  watch(
-    () => [...form.roleIds],
-    (newRoleIds) => {
-      // 检查是否选择了超级管理员或普通管理员
-      const hasAdminRole = newRoleIds.some((roleId) => roleId === SUPER_ID || roleId === ADMIN_ID)
-
-      if (hasAdminRole) {
-        // 如果选择了管理员角色，自动移除消费者角色
-        const index = newRoleIds.indexOf(CONSUMER_ID)
-        if (index > -1) {
-          form.roleIds = newRoleIds.filter(
-            (roleId) => roleId !== CONSUMER_ID && roleId !== FARMER_ID
-          )
-        }
-      } else if (newRoleIds.length === 0) {
-        // 如果没有选择任何角色，自动恢复消费者角色
-        form.roleIds = [CONSUMER_ID]
-      }
-    }
   )
 
   /**
