@@ -220,20 +220,20 @@
       // 登录请求
       const { username, password } = formData
 
-      const { token, refreshToken } = await fetchLogin({
+      const { accessToken, refreshToken } = await fetchLogin({
         username: username,
         password
       })
 
-      console.log('调用用户信息接口123，token:', token)
+      console.log('调用用户信息接口123，token:', accessToken)
 
       // 验证token
-      if (!token) {
+      if (!accessToken) {
         throw new Error('Login failed - no token received')
       }
 
       // 存储 token 和登录状态
-      userStore.setToken(token, refreshToken)
+      userStore.setToken(accessToken, refreshToken)
       userStore.setLoginStatus(true)
 
       // 登录成功处理
