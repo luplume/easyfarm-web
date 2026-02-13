@@ -24,7 +24,7 @@
           <ElOptionGroup label="管理员">
             <ElOption
               v-for="role in roleList.filter(
-                (r) => r.id === ROLE.SUPER_ADMIN || r.id === ROLE.ADMIN
+                (r) => r.id === ROLE_ID.SUPER_ADMIN || r.id === ROLE_ID.ADMIN
               )"
               :key="role.id"
               :value="role.id"
@@ -34,7 +34,9 @@
           <!-- 普通用户组 -->
           <ElOptionGroup label="普通用户">
             <ElOption
-              v-for="role in roleList.filter((r) => r.id === ROLE.CONSUMER || r.id === ROLE.FARMER)"
+              v-for="role in roleList.filter(
+                (r) => r.id === ROLE_ID.CONSUMER || r.id === ROLE_ID.FARMER
+              )"
               :key="role.id"
               :value="role.id"
               :label="role.roleName"
@@ -56,6 +58,7 @@
   import type { FormInstance, FormRules } from 'element-plus'
   import { ElMessage } from 'element-plus'
   import { fetchAddUser, fetchGetRoleList, fetchUpdateUser } from '@/api/system-manage'
+  import { ROLE_ID } from '@/utils/constants'
 
   interface Props {
     visible: boolean
@@ -71,14 +74,6 @@
 
   const props = defineProps<Props>()
   const emit = defineEmits<Emits>()
-
-  // 角色常量定义
-  const ROLE = {
-    SUPER_ADMIN: 1, // 超级管理员
-    ADMIN: 2, // 普通管理员
-    CONSUMER: 3, // 消费者
-    FARMER: 4 // 农户
-  }
 
   // 角色列表数据
   const roleList = ref<Api.SystemManage.RoleListItem[]>([])
@@ -156,11 +151,11 @@
       if (newVal.length === 0) return
 
       // 检查是否选择了其他角色（非农户和消费者）
-      const otherRoles = newVal.filter((id) => id !== ROLE.FARMER && id !== ROLE.CONSUMER)
+      const otherRoles = newVal.filter((id) => id !== ROLE_ID.FARMER && id !== ROLE_ID.CONSUMER)
       // 检查是否选择了农户角色
-      const hasFarmer = newVal.includes(ROLE.FARMER)
+      const hasFarmer = newVal.includes(ROLE_ID.FARMER)
       // 检查是否选择了消费者角色
-      const hasConsumer = newVal.includes(ROLE.CONSUMER)
+      const hasConsumer = newVal.includes(ROLE_ID.CONSUMER)
 
       let finalRoles: number[] = []
 
@@ -169,10 +164,10 @@
         finalRoles = [newVal[newVal.length - 1]]
       } else if (hasFarmer) {
         // 选择了农户角色，确保同时选择消费者角色
-        finalRoles = [ROLE.CONSUMER, ROLE.FARMER]
+        finalRoles = [ROLE_ID.CONSUMER, ROLE_ID.FARMER]
       } else if (hasConsumer) {
         // 只选择了消费者角色
-        finalRoles = [ROLE.CONSUMER]
+        finalRoles = [ROLE_ID.CONSUMER]
       }
 
       // 数组比较方法
