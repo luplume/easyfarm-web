@@ -8,7 +8,7 @@ import request from '@/utils/http'
  */
 export function fetchLogin(params: Api.Auth.LoginParams) {
   return request.post<Api.Auth.LoginResponse>({
-    url: '/user/login',
+    url: '/api/auth/login',
     params
     // showSuccessMessage: true // 显示成功消息
     // showErrorMessage: false // 不显示错误消息
@@ -21,7 +21,7 @@ export function fetchLogin(params: Api.Auth.LoginParams) {
  */
 export function fetchGetUserInfo() {
   return request.get<Api.Auth.UserInfo>({
-    url: '/user/info'
+    url: '/api/user/info'
   })
 }
 
@@ -32,7 +32,7 @@ export function fetchGetUserInfo() {
  */
 export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
   return request.post<Api.Common.Response>({
-    url: '/user/updatePassword',
+    url: '/api/user/updatePassword',
     params,
     showSuccessMessage: true,
     showErrorMessage: true
@@ -46,7 +46,7 @@ export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
  */
 export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
   return request.put<Api.Common.Response>({
-    url: '/user/update',
+    url: '/api/user/update',
     params,
     showSuccessMessage: true,
     showErrorMessage: true
@@ -60,7 +60,7 @@ export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
  */
 export function fetchCurrentUpdateUser(params: Api.Auth.UpdateUserParams) {
   return request.put<Api.Common.Response>({
-    url: '/user/currentUpdate',
+    url: '/api/user/currentUpdate',
     params,
     showSuccessMessage: true,
     showErrorMessage: true

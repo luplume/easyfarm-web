@@ -4,7 +4,7 @@ import { AppRouteRecord } from '@/types/router'
 // 获取用户列表
 export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
   return request.get<Api.SystemManage.UserList>({
-    url: '/user/page',
+    url: '/api/user/page',
     params
   })
 }
@@ -12,7 +12,7 @@ export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
 // 获取角色列表
 export function fetchGetRoleList(params: Api.SystemManage.RoleSearchParams) {
   return request.get<Api.SystemManage.RoleList>({
-    url: '/role/page',
+    url: '/api/role/page',
     params
   })
 }
@@ -27,7 +27,7 @@ export function fetchGetMenuList() {
 // 新增用户
 export function fetchAddUser(params: Api.SystemManage.UserAddParams) {
   return request.post({
-    url: '/user/add',
+    url: '/api/user/add',
     params
   })
 }
@@ -35,7 +35,7 @@ export function fetchAddUser(params: Api.SystemManage.UserAddParams) {
 // 更新用户
 export function fetchUpdateUser(params: Api.SystemManage.UserUpdateParams) {
   return request.put({
-    url: '/user/update',
+    url: '/api/user/update',
     params
   })
 }
@@ -43,7 +43,7 @@ export function fetchUpdateUser(params: Api.SystemManage.UserUpdateParams) {
 // 新增角色
 export function fetchAddRole(params: Api.SystemManage.RoleAddParams) {
   return request.post({
-    url: '/role/add',
+    url: '/api/role/add',
     params
   })
 }
@@ -51,7 +51,7 @@ export function fetchAddRole(params: Api.SystemManage.RoleAddParams) {
 // 更新角色
 export function fetchUpdateRole(params: Api.SystemManage.RoleUpdateParams) {
   return request.put({
-    url: '/role/update',
+    url: '/api/role/update',
     params
   })
 }
@@ -59,13 +59,13 @@ export function fetchUpdateRole(params: Api.SystemManage.RoleUpdateParams) {
 // 删除角色
 export function fetchDeleteRole(id: number) {
   return request.del({
-    url: `/role/${id}`
+    url: `/api/role/${id}`
   })
 }
 
 // 删除用户
 export function fetchDeleteUser(id: number) {
   return request.del({
-    url: `/user/${id}`
+    url: `/api/user/${id}`
   })
 }
