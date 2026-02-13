@@ -156,7 +156,7 @@
 <script setup lang="ts">
   import { useUserStore } from '@/store/modules/user'
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchChangePassword, fetchCurrentUpdateUser } from '@/api/auth'
+  import { fetchChangePassword, fetchUpdateCurrentUser } from '@/api/auth'
 
   defineOptions({ name: 'UserCenter' })
 
@@ -295,7 +295,7 @@
               email: form.email,
               phone: form.phone
             }
-            await fetchCurrentUpdateUser(updateData)
+            await fetchUpdateCurrentUser(updateData)
             // 更新用户信息到store
             await userStore.getUserInfoAction()
             // 重新同步用户信息到表单

@@ -16,12 +16,12 @@ export function fetchLogin(params: Api.Auth.LoginParams) {
 }
 
 /**
- * 获取用户信息
+ * 获取当前用户信息
  * @returns 用户信息
  */
-export function fetchGetUserInfo() {
+export function fetchGetCurrentUserInfo() {
   return request.get<Api.Auth.UserInfo>({
-    url: '/api/user/info'
+    url: '/api/auth/me'
   })
 }
 
@@ -32,7 +32,7 @@ export function fetchGetUserInfo() {
  */
 export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
   return request.post<Api.Common.Response>({
-    url: '/api/user/updatePassword',
+    url: '/api/auth/updatePassword',
     params,
     showSuccessMessage: true,
     showErrorMessage: true
@@ -58,9 +58,9 @@ export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
  * @param params 用户信息参数
  * @returns 更新结果
  */
-export function fetchCurrentUpdateUser(params: Api.Auth.UpdateUserParams) {
+export function fetchUpdateCurrentUser(params: Api.Auth.UpdateUserParams) {
   return request.put<Api.Common.Response>({
-    url: '/api/user/currentUpdate',
+    url: '/api/auth/updateCurrentUser',
     params,
     showSuccessMessage: true,
     showErrorMessage: true

@@ -42,7 +42,7 @@ import { setPageTitle } from '@/utils/router'
 import { resetRouterState } from '@/router/guards/beforeEach'
 import { useMenuStore } from './menu'
 import { StorageConfig } from '@/utils/storage/storage-config'
-import { fetchGetUserInfo } from '@/api/auth'
+import { fetchGetCurrentUserInfo } from '@/api/auth'
 
 /**
  * 用户状态管理
@@ -217,7 +217,7 @@ export const useUserStore = defineStore(
      * 用于刷新用户信息
      */
     const getUserInfoAction = async () => {
-      const userData = await fetchGetUserInfo()
+      const userData = await fetchGetCurrentUserInfo()
       setUserInfo(userData)
       checkAndClearWorktabs()
     }
