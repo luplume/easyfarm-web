@@ -44,6 +44,9 @@
           </ElOptionGroup>
         </ElSelect>
       </ElFormItem>
+      <ElFormItem label="状态" prop="status">
+        <ElSwitch v-model="form.status" :active-value="1" :inactive-value="0" />
+      </ElFormItem>
     </ElForm>
     <template #footer>
       <div class="dialog-footer">
@@ -107,7 +110,8 @@
     username: '',
     phone: '',
     gender: '男',
-    roleIds: [] as number[]
+    roleIds: [] as number[],
+    status: '1'
   })
 
   // 表单验证规则
@@ -137,7 +141,8 @@
       phone: isEdit && row ? row.phone || '' : '',
       gender: isEdit && row ? row.gender || '男' : '男',
       roleIds:
-        isEdit && row ? (Array.isArray(row.roles) ? row.roles.map((role) => role.id) : []) : []
+        isEdit && row ? (Array.isArray(row.roles) ? row.roles.map((role) => role.id) : []) : [],
+      status: isEdit && row ? row.status || '1' : '1'
     })
   }
 
