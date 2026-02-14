@@ -71,7 +71,7 @@
   }
 
   onMounted(async () => {
-    await fetchStatusOptions()
+    statusOptions.value = await fetchStatusOptions()
     await fetchRoleOptions()
   })
 
