@@ -231,5 +231,47 @@ declare namespace Api {
 
     /** 角色更新参数 */
     type RoleUpdateParams = RoleListItem
+
+    /** 农户列表 */
+    type FarmerList = Api.Common.PaginatedResponse<FarmerItem>
+
+    /** 农户列表项 */
+    interface FarmerItem {
+      id: number
+      userId: number
+      realName: string
+      idCard: string
+      farmName: string
+      farmAddress: string
+      authFileUrl: string
+      authStatus: number
+      authTime: string
+      createdTime: string
+      updatedTime: string
+    }
+
+    /** 农户搜索参数 */
+    type FarmerSearchParams = Partial<
+      Pick<
+        FarmerItem,
+        'id' | 'userId' | 'realName' | 'idCard' | 'farmName' | 'farmAddress' | 'authStatus'
+      > &
+        Api.Common.CommonSearchParams
+    >
+
+    /** 农户新增参数 */
+    type FarmerAddParams = Pick<
+      FarmerItem,
+      'userId' | 'realName' | 'idCard' | 'farmName' | 'farmAddress' | 'authFileUrl'
+    >
+
+    /** 农户更新参数 */
+    type FarmerUpdateParams = FarmerItem
+
+    /** 农户认证参数 */
+    type FarmerAuthParams = Pick<
+      FarmerItem,
+      'userId' | 'realName' | 'idCard' | 'farmName' | 'farmAddress' | 'authFileUrl'
+    >
   }
 }

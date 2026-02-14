@@ -31,6 +31,16 @@ export const systemRoutes: AppRouteRecord = {
       }
     },
     {
+      path: 'farmer',
+      name: 'Farmer',
+      component: '/system/farmer',
+      meta: {
+        title: '农户管理',
+        keepAlive: true,
+        roles: ['SUPER', 'ADMIN']
+      }
+    },
+    {
       path: 'user-center',
       name: 'UserCenter',
       component: '/system/user-center',

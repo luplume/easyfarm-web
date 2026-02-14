@@ -17,6 +17,59 @@ export function fetchGetRoleList(params: Api.SystemManage.RoleSearchParams) {
   })
 }
 
+// 获取农户列表
+export function fetchGetFarmerList(params: Api.SystemManage.FarmerSearchParams) {
+  return request.get<Api.SystemManage.FarmerList>({
+    url: '/api/farmer/page',
+    params
+  })
+}
+
+// 获取农户详情
+export function fetchGetFarmerById(id: number) {
+  return request.get<Api.SystemManage.FarmerItem>({
+    url: `/api/farmer/getById/${id}`
+  })
+}
+
+// 新增农户
+export function fetchAddFarmer(params: Api.SystemManage.FarmerAddParams) {
+  return request.post({
+    url: '/api/farmer/add',
+    params
+  })
+}
+
+// 更新农户
+export function fetchUpdateFarmer(params: Api.SystemManage.FarmerUpdateParams) {
+  return request.put({
+    url: '/api/farmer/update',
+    params
+  })
+}
+
+// 删除农户
+export function fetchDeleteFarmer(id: number) {
+  return request.del({
+    url: `/api/farmer/delete/${id}`
+  })
+}
+
+// 提交农户认证
+export function fetchSubmitFarmerAuth(params: Api.SystemManage.FarmerAuthParams) {
+  return request.post({
+    url: '/api/farmer/submitAuth',
+    params
+  })
+}
+
+// 审核农户认证
+export function fetchAuditFarmerAuth(id: number, authStatus: number) {
+  return request.put({
+    url: `/api/farmer/auditAuth/${id}?authStatus=${authStatus}`
+  })
+}
+
 // 获取菜单列表
 export function fetchGetMenuList() {
   return request.get<AppRouteRecord[]>({

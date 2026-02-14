@@ -7,3 +7,4 @@
 
 export * from './links'
 export * from './role'
+export * from './farmer'
