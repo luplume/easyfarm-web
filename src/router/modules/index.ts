@@ -1,15 +1,25 @@
 import { AppRouteRecord } from '@/types/router'
 import { dashboardRoutes } from './dashboard'
-import { systemRoutes } from './system'
+import { userRoutes } from './user'
+import { farmerRoutes } from './farmer'
+// import { shopRoutes } from './shop'
+import { productRoutes } from './product'
+// import { orderRoutes } from './order'
+// import { contentRoutes } from './content'
+// import { statisticsRoutes } from './statistics'
+import { permissionRoutes } from './permission'
 import { resultRoutes } from './result'
 import { exceptionRoutes } from './exception'
-
-/**
- * 导出所有模块化路由
- */
 export const routeModules: AppRouteRecord[] = [
   dashboardRoutes,
-  systemRoutes,
+  userRoutes,
+  farmerRoutes,
+  // shopRoutes,
+  productRoutes,
+  // orderRoutes,
+  // contentRoutes,
+  // statisticsRoutes,
+  permissionRoutes,
   resultRoutes,
   exceptionRoutes
 ]

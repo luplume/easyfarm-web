@@ -258,12 +258,50 @@
       "notFound": "404",
       "serverError": "500"
     },
-    "system": {
-      "title": "System Settings",
-      "user": "User Manage",
+    "permission": {
+      "title": "Permission Management",
       "role": "Role Manage",
-      "userCenter": "User Center",
-      "menu": "Menu Manage"
+      "menu": "Menu Manage",
+      "rolePermission": "Role Permission"
+    },
+    "user": {
+      "title": "User Management",
+      "list": "User List",
+      "role": "Role List",
+      "admin": "Admin List",
+      "center": "User Center"
+    },
+    "farmer": {
+      "title": "Farmer Management",
+      "list": "Farmer List",
+      "audit": "Audit Auth"
+    },
+    "shop": {
+      "title": "Shop Management",
+      "list": "Shop List",
+      "data": "Shop Detail"
+    },
+    "product": {
+      "title": "Product Management",
+      "list": "Product List",
+      "category": "Product Category",
+      "data": "Product Data"
+    },
+    "order": {
+      "title": "Order Management",
+      "list": "Order List",
+      "statistics": "Order Statistics"
+    },
+    "content": {
+      "title": "Content Management",
+      "article": "Article/Activity Manage",
+      "banner": "Banner Manage"
+    },
+    "statistics": {
+      "title": "Statistics Analysis",
+      "userActivity": "User Activity Statistics",
+      "productSales": "Product Sales Statistics",
+      "stopSales": "Stop Sales Statistics"
     }
   },
   "table": {

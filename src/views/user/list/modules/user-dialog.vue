@@ -61,7 +61,7 @@
   import type { FormInstance, FormRules } from 'element-plus'
   import { ElMessage } from 'element-plus'
   import { fetchAddUser, fetchGetRoleList, fetchUpdateUser } from '@/api/system-manage'
-  import { ROLE_ID } from '@/utils/constants'
+  import { ROLE_ID } from '@utils/constants'
 
   interface Props {
     visible: boolean

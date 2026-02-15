@@ -258,12 +258,50 @@
       "notFound": "404",
       "serverError": "500"
     },
-    "system": {
-      "title": "系统管理",
-      "user": "用户管理",
+    "permission": {
+      "title": "权限管理",
       "role": "角色管理",
-      "userCenter": "个人中心",
-      "menu": "菜单管理"
+      "menu": "菜单管理",
+      "rolePermission": "角色权限管理"
+    },
+    "user": {
+      "title": "用户管理",
+      "list": "用户列表",
+      "role": "角色列表",
+      "admin": "管理员列表",
+      "center": "个人中心"
+    },
+    "farmer": {
+      "title": "农户管理",
+      "list": "农户列表",
+      "audit": "认证审核"
+    },
+    "shop": {
+      "title": "店铺管理",
+      "list": "店铺列表",
+      "data": "店铺详情"
+    },
+    "product": {
+      "title": "商品管理",
+      "list": "商品列表",
+      "category": "商品分类",
+      "data": "商品数据"
+    },
+    "order": {
+      "title": "订单管理",
+      "list": "订单列表",
+      "statistics": "订单统计"
+    },
+    "content": {
+      "title": "内容管理",
+      "article": "资讯/活动管理",
+      "banner": "轮播图管理"
+    },
+    "statistics": {
+      "title": "统计分析",
+      "userActivity": "用户活跃度统计",
+      "productSales": "商品销量统计",
+      "stopSales": "店铺销售统计"
     }
   },
   "table": {
