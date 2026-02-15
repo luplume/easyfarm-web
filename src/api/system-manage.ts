@@ -35,7 +35,7 @@ export function fetchUpdateUser(params: Api.SystemManage.UserUpdateParams) {
 // 删除用户
 export function fetchDeleteUser(id: number) {
   return request.del({
-    url: `/api/user/${id}`
+    url: `/api/user/delete/${id}`
   })
 }
 
@@ -66,7 +66,7 @@ export function fetchUpdateRole(params: Api.SystemManage.RoleUpdateParams) {
 // 删除角色
 export function fetchDeleteRole(id: number) {
   return request.del({
-    url: `/api/role/${id}`
+    url: `/api/role/delete/${id}`
   })
 }
 
