@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-  import { fetchGetCategoryTree } from '@/api/system-manage'
+  import { fetchGetCategoryTree } from '@/api/product'
 
   interface Props {
     modelValue: Record<string, any>

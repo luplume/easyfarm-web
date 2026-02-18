@@ -48,14 +48,14 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetCategoryList, fetchDeleteCategory } from '@/api/system-manage'
+  import { fetchGetCategoryList, fetchDeleteCategory } from '@/api/product'
   import CategorySearch from './modules/category-search.vue'
   import CategoryDialog from './modules/category-dialog.vue'
   import { ElMessageBox } from 'element-plus'
 
   defineOptions({ name: 'Category' })
 
-  type CategoryListItem = Api.SystemManage.CategoryListItem
+  type CategoryListItem = Api.Product.CategoryListItem
 
   const searchForm = ref({
     categoryName: undefined,

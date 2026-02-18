@@ -23,9 +23,9 @@
 </template>
 
 <script setup lang="ts">
-  import { fetchGetCategoryTree } from '@/api/system-manage'
+  import { fetchGetCategoryTree } from '@/api/product'
 
-  type CategoryListItem = Api.SystemManage.CategoryListItem
+  type CategoryListItem = Api.Product.CategoryListItem
 
   interface Props {
     modelValue: Record<string, any>

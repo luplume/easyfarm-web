@@ -35,9 +35,9 @@
 
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchAddCategory, fetchUpdateCategory, fetchGetCategoryTree } from '@/api/system-manage'
+  import { fetchAddCategory, fetchUpdateCategory, fetchGetCategoryTree } from '@/api/product'
 
-  type CategoryListItem = Api.SystemManage.CategoryListItem
+  type CategoryListItem = Api.Product.CategoryListItem
 
   interface Props {
     modelValue: boolean

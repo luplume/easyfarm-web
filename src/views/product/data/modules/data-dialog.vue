@@ -52,10 +52,10 @@
     fetchAddProductData,
     fetchUpdateProductData,
     fetchGetProductList
-  } from '@/api/system-manage'
+  } from '@/api/product'
 
-  type ProductDataItem = Api.SystemManage.ProductDataItem
-  type ProductListItem = Api.SystemManage.ProductListItem
+  type ProductDataItem = Api.Product.ProductDataItem
+  type ProductListItem = Api.Product.ProductListItem
 
   interface Props {
     modelValue: boolean

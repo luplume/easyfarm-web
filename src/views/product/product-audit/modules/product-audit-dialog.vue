@@ -54,9 +54,9 @@
 
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchAuditProduct } from '@/api/system-manage'
+  import { fetchAuditProduct } from '@/api/product'
 
-  type ProductListItem = Api.SystemManage.ProductListItem
+  type ProductListItem = Api.Product.ProductListItem
 
   interface Props {
     modelValue: boolean

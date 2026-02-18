@@ -7,12 +7,14 @@
 import * as CommonTypes from './common'
 import * as AuthTypes from './auth'
 import * as SystemManageTypes from './system-manage'
+import * as ProductTypes from './product'
 
 declare global {
   namespace Api {
     export import Common = CommonTypes
     export import Auth = AuthTypes
     export import SystemManage = SystemManageTypes
+    export import Product = ProductTypes
   }
 }
 

@@ -48,14 +48,14 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetProductDataList, fetchDeleteProductData } from '@/api/system-manage'
+  import { fetchGetProductDataList, fetchDeleteProductData } from '@/api/product'
   import DataSearch from './modules/data-search.vue'
   import DataDialog from './modules/data-dialog.vue'
   import { ElMessageBox } from 'element-plus'
 
   defineOptions({ name: 'ProductData' })
 
-  type ProductDataItem = Api.SystemManage.ProductDataItem
+  type ProductDataItem = Api.Product.ProductDataItem
 
   const searchForm = ref({
     productId: undefined as number | undefined

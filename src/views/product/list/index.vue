@@ -41,14 +41,14 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetProductList } from '@/api/system-manage'
+  import { fetchGetProductList } from '@/api/product'
   import ProductSearch from './modules/product-search.vue'
   import ProductDetailDialog from './modules/product-detail-dialog.vue'
   import { ElTag, ElImage, ElTooltip } from 'element-plus'
 
   defineOptions({ name: 'Product' })
 
-  type ProductListItem = Api.SystemManage.ProductListItem
+  type ProductListItem = Api.Product.ProductListItem
 
   const searchForm = ref({
     productName: undefined,

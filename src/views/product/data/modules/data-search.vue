@@ -27,9 +27,9 @@
 </template>
 
 <script setup lang="ts">
-  import { fetchGetProductList } from '@/api/system-manage'
+  import { fetchGetProductList } from '@/api/product'
 
-  type ProductListItem = Api.SystemManage.ProductListItem
+  type ProductListItem = Api.Product.ProductListItem
 
   interface Props {
     modelValue: Record<string, any>

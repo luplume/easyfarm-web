@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-  type ProductListItem = Api.SystemManage.ProductListItem
+  type ProductListItem = Api.Product.ProductListItem
 
   interface Props {
     modelValue: boolean
