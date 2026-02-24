@@ -7,6 +7,51 @@
   --art-color: #ffffff;
   --theme-color: var(--main-color);
 
+  /* 基础黑白色 */
+  --black: #000000;      /* 纯黑 */
+  --white: #ffffff;      /* 纯白 */
+
+  /* 深灰系列 - 接近黑，用于主要文字、深色背景 */
+  --gray-10: #1a1a1a;    /* 最深深灰，几乎黑 */
+  --gray-9:  #1f1f1f;    /* 极深灰 */
+  --gray-8:  #2e2e2e;    /* 深灰 */
+  --gray-7:  #3d3d3d;    /* 深灰偏中 */
+  --gray-6:  #4f4f4f;    /* 中等深灰 */
+
+  /* 中性灰系列 - 用于次级文字、图标、边框 */
+  --gray-5:  #666666;    /* 标准中性灰 */
+  --gray-4:  #7f7f7f;    /* 中性偏浅灰 */
+  --gray-3:  #999999;    /* 浅灰 */
+  --gray-2:  #b3b3b3;    /* 更浅灰 */
+  --gray-1:  #cccccc;    /* 浅浅灰 */
+
+  /* 浅灰系列 - 接近白，用于背景、分割线、禁用状态 */
+  --gray-light-1: #e0e0e0; /* 浅灰白 */
+  --gray-light-2: #e6e6e6; /* 更浅 */
+  --gray-light-3: #f0f0f0; /* 极浅灰 */
+  --gray-light-4: #f5f5f5; /* 接近白 */
+  --gray-light-5: #fafafa; /* 几乎白 */
+
+  /* 半透明白黑灰 - 用于遮罩、阴影、覆盖 */
+  --black-soft:  rgba(0, 0, 0, 0.8);   /* 半透明深黑 */
+  --black-mid:   rgba(0, 0, 0, 0.5);   /* 半透明中黑 */
+  --black-light: rgba(0, 0, 0, 0.2);   /* 半透明浅黑 */
+  --white-soft:  rgba(255, 255, 255, 0.8); /* 半透明白 */
+  --white-mid:   rgba(255, 255, 255, 0.5);
+  --white-light: rgba(255, 255, 255, 0.2);
+
+  /* 常见用途语义化变量 (可选，根据需求使用) */
+  --text-primary: var(--gray-10);          /* 主要文字，接近黑 */
+  --text-secondary: var(--gray-6);          /* 次要文字，中灰 */
+  --text-disabled: var(--gray-2);           /* 禁用文字，浅灰 */
+  --border-light: var(--gray-light-2);      /* 浅边框 */
+  --border-regular: var(--gray-2);          /* 常规边框 */
+  --bg-page: var(--white);                   /* 页面背景白 */
+  --bg-section: var(--gray-light-4);         /* 区块背景浅灰 */
+  --bg-hover: var(--gray-light-3);           /* 悬停背景 */
+  --mask-dark: var(--black-mid);             /* 深色遮罩 */
+  --mask-light: var(--white-mid);             /* 浅色遮罩 */
+
   /* Theme Colors - OKLCH Format */
   --art-primary: oklch(0.7 0.23 260);
   --art-secondary: oklch(0.72 0.19 231.6);
