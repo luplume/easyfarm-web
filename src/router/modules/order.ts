@@ -19,16 +19,6 @@ export const orderRoutes: AppRouteRecord = {
         keepAlive: true,
         roles: ['SUPER', 'ADMIN']
       }
-    },
-    {
-      path: 'statistics',
-      name: 'OrderStatistics',
-      component: '/order/statistics',
-      meta: {
-        title: 'menus.order.statistics',
-        keepAlive: true,
-        roles: ['SUPER', 'ADMIN']
-      }
     }
   ]
 }
