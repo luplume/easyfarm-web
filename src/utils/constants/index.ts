@@ -8,3 +8,5 @@
 export * from './links'
 export * from './role'
 export * from './farmer'
+export * from './upload'
+export * from './region'

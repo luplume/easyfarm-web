@@ -2,7 +2,7 @@ import { AppRouteRecord } from '@/types/router'
 import { dashboardRoutes } from './dashboard'
 import { userRoutes } from './user'
 import { farmerRoutes } from './farmer'
-// import { shopRoutes } from './shop'
+import { shopRoutes } from './shop'
 import { productRoutes } from './product'
 import { orderRoutes } from './order'
 // import { contentRoutes } from './content'
@@ -15,7 +15,7 @@ export const routeModules: AppRouteRecord[] = [
   dashboardRoutes,
   userRoutes,
   farmerRoutes,
-  // shopRoutes,
+  shopRoutes,
   productRoutes,
   orderRoutes,
   // contentRoutes,

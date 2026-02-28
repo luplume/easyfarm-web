@@ -1,0 +1,349 @@
+<template>
+  <div class="w-full h-full p-0 bg-transparent border-none shadow-none">
+    <div class="relative flex-b mt-2.5 max-md:block max-md:mt-1">
+      <div class="w-100 mr-5 max-md:w-full max-md:mr-0">
+        <div class="art-card-sm relative p-6 overflow-hidden">
+          <div class="flex items-center mb-6">
+            <ElImage
+              class="w-20 h-20 rounded-lg object-cover"
+              :src="shopInfo.avatar || defaultAvatar"
+              fit="cover"
+            />
+            <div class="ml-4 flex-1">
+              <h2 class="text-xl font-medium">{{ shopInfo.shopName || '我的店铺' }}</h2>
+              <div class="flex items-center mt-2">
+                <ElTag :type="shopInfo.status === 1 ? 'success' : 'info'" size="small">
+                  {{ shopInfo.status === 1 ? '营业中' : '休息中' }}
+                </ElTag>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 mb-6">
+            <div class="flex items-center py-2">
+              <span class="w-24 text-gray-500 text-sm">店主</span>
+              <span class="flex-1 text-sm">{{ shopInfo.farmerName || '-' }}</span>
+            </div>
+            <div class="flex items-center py-2">
+              <span class="w-24 text-gray-500 text-sm">联系电话</span>
+              <span class="flex-1 text-sm">{{ shopInfo.phone || '-' }}</span>
+            </div>
+            <div class="flex items-center py-2">
+              <span class="w-24 text-gray-500 text-sm">店铺地址</span>
+              <span class="flex-1 text-sm">{{ fullAddress || '-' }}</span>
+            </div>
+            <div class="flex items-start py-2">
+              <span class="w-24 text-gray-500 text-sm flex-shrink-0">店铺描述</span>
+              <span class="flex-1 text-sm">{{ shopInfo.description || '-' }}</span>
+            </div>
+            <div class="flex items-center py-2">
+              <span class="w-24 text-gray-500 text-sm">开店时间</span>
+              <span class="flex-1 text-sm">{{ shopInfo.openTime || '-' }}</span>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <ElButton type="primary" v-ripple @click="openEditDialog">
+              <ArtSvgIcon icon="ri:edit-line" class="mr-1" />
+              编辑店铺信息
+            </ElButton>
+          </div>
+        </div>
+
+        <div class="art-card-sm mt-5 p-4">
+          <h3 class="text-base font-medium mb-4">快捷操作</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div
+              v-for="item in quickActions"
+              :key="item.name"
+              class="flex flex-col items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              @click="handleQuickAction(item.action)"
+            >
+              <div
+                class="w-10 h-10 rounded-lg flex items-center justify-center mb-2"
+                :style="{ backgroundColor: item.bgColor }"
+              >
+                <ArtSvgIcon :icon="item.icon" class="text-xl" :style="{ color: item.color }" />
+              </div>
+              <span class="text-sm">{{ item.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-hidden max-md:w-full max-md:mt-3.5">
+        <div class="art-card-sm p-4">
+          <h3 class="text-base font-medium mb-4">店铺数据概览</h3>
+          <ElRow :gutter="16">
+            <ElCol :sm="12" :md="6" v-for="stat in shopStats" :key="stat.label">
+              <div class="stat-card p-4 rounded-lg bg-gray-50 dark:bg-gray-800">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-gray-500">{{ stat.label }}</span>
+                  <div
+                    class="w-8 h-8 rounded-lg flex items-center justify-center"
+                    :style="{ backgroundColor: stat.bgColor }"
+                  >
+                    <ArtSvgIcon :icon="stat.icon" :style="{ color: stat.color }" />
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <span class="text-2xl font-semibold">{{ stat.value }}</span>
+                </div>
+              </div>
+            </ElCol>
+          </ElRow>
+        </div>
+
+        <div class="art-card-sm mt-5 p-4">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-medium">热销商品</h3>
+            <ElButton text type="primary" @click="goToProductList">
+              查看全部
+              <ArtSvgIcon icon="ri:arrow-right-line" class="ml-1" />
+            </ElButton>
+          </div>
+          <ElTable :data="hotProducts" stripe>
+            <ElTableColumn prop="coverImage" label="商品图片" width="80">
+              <template #default="{ row }">
+                <ElImage
+                  :src="row.coverImage"
+                  :preview-src-list="[row.coverImage]"
+                  style="width: 50px; height: 50px"
+                  fit="cover"
+                  preview-teleported
+                />
+              </template>
+            </ElTableColumn>
+            <ElTableColumn
+              prop="productName"
+              label="商品名称"
+              min-width="150"
+              show-overflow-tooltip
+            />
+            <ElTableColumn prop="price" label="价格" width="100">
+              <template #default="{ row }"> ¥{{ row.price }}</template>
+            </ElTableColumn>
+            <ElTableColumn prop="stock" label="库存" width="80" />
+            <ElTableColumn prop="status" label="状态" width="80">
+              <template #default="{ row }">
+                <ElTag :type="row.status === 1 ? 'success' : 'info'" size="small">
+                  {{ row.status === 1 ? '上架' : '下架' }}
+                </ElTag>
+              </template>
+            </ElTableColumn>
+          </ElTable>
+        </div>
+
+        <div class="art-card-sm mt-5 p-4">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-medium">最近订单</h3>
+            <ElButton text type="primary" @click="goToOrderList">
+              查看全部
+              <ArtSvgIcon icon="ri:arrow-right-line" class="ml-1" />
+            </ElButton>
+          </div>
+          <ElTable :data="recentOrders" stripe>
+            <ElTableColumn prop="orderNo" label="订单号" min-width="150" show-overflow-tooltip />
+            <ElTableColumn prop="consumerNickname" label="买家" width="120" />
+            <ElTableColumn prop="totalAmount" label="金额" width="100">
+              <template #default="{ row }"> ¥{{ row.totalAmount }}</template>
+            </ElTableColumn>
+            <ElTableColumn prop="status" label="状态" width="100">
+              <template #default="{ row }">
+                <ElTag :type="getOrderStatusType(row.status)" size="small">
+                  {{ getOrderStatusText(row.status) }}
+                </ElTag>
+              </template>
+            </ElTableColumn>
+            <ElTableColumn prop="createdTime" label="下单时间" width="160" />
+          </ElTable>
+        </div>
+      </div>
+    </div>
+
+    <ShopEditDialog v-model="editDialogVisible" :shop-data="shopInfo" @success="refreshShopInfo" />
+  </div>
+</template>
+
+<script setup lang="ts">
+  import { useRouter } from 'vue-router'
+  import { ElMessage } from 'element-plus'
+  import { fetchGetMyShop } from '@/api/shop'
+  import ShopEditDialog from './modules/shop-edit-dialog.vue'
+
+  defineOptions({ name: 'MyShop' })
+
+  const router = useRouter()
+
+  const defaultAvatar = 'https://picsum.photos/seed/shop/200/200'
+
+  const shopInfo = ref<Api.Shop.ShopListItem>({
+    id: 0,
+    shopName: '',
+    avatar: '',
+    description: '',
+    farmerId: 0,
+    farmerName: '',
+    phone: '',
+    province: '',
+    city: '',
+    district: '',
+    detailAddress: '',
+    status: 1,
+    openTime: '',
+    createdTime: '',
+    updatedTime: ''
+  })
+
+  const fullAddress = computed(() => {
+    const { province, city, district, detailAddress } = shopInfo.value
+    const parts = [province, city, district, detailAddress].filter(Boolean)
+    return parts.join('') || ''
+  })
+
+  const shopStats = ref([
+    {
+      label: '总销售额',
+      value: '¥0',
+      icon: 'ri:money-cny-circle-line',
+      color: '#52c41a',
+      bgColor: '#f6ffed'
+    },
+    {
+      label: '总订单数',
+      value: '0',
+      icon: 'ri:file-list-3-line',
+      color: '#1890ff',
+      bgColor: '#e6f7ff'
+    },
+    {
+      label: '商品数量',
+      value: '0',
+      icon: 'ri:shopping-bag-line',
+      color: '#722ed1',
+      bgColor: '#f9f0ff'
+    },
+    {
+      label: '好评率',
+      value: '100%',
+      icon: 'ri:star-smile-line',
+      color: '#faad14',
+      bgColor: '#fffbe6'
+    }
+  ])
+
+  const hotProducts = ref<any[]>([])
+  const recentOrders = ref<any[]>([])
+  const editDialogVisible = ref(false)
+
+  const quickActions = [
+    {
+      name: '发布商品',
+      icon: 'ri:add-circle-line',
+      action: 'addProduct',
+      color: '#1890ff',
+      bgColor: '#e6f7ff'
+    },
+    {
+      name: '订单管理',
+      icon: 'ri:file-list-3-line',
+      action: 'orderList',
+      color: '#52c41a',
+      bgColor: '#f6ffed'
+    },
+    {
+      name: '商品管理',
+      icon: 'ri:shopping-bag-line',
+      action: 'productList',
+      color: '#722ed1',
+      bgColor: '#f9f0ff'
+    },
+    {
+      name: '数据统计',
+      icon: 'ri:bar-chart-box-line',
+      action: 'statistics',
+      color: '#faad14',
+      bgColor: '#fffbe6'
+    }
+  ]
+
+  const getOrderStatusType = (status: number) => {
+    const types: Record<number, 'warning' | 'primary' | 'success' | 'danger' | 'info'> = {
+      0: 'warning',
+      1: 'primary',
+      2: 'success',
+      3: 'danger',
+      4: 'info'
+    }
+    return types[status] || 'info'
+  }
+
+  const getOrderStatusText = (status: number) => {
+    const texts: Record<number, string> = {
+      0: '待付款',
+      1: '待发货',
+      2: '已完成',
+      3: '已取消',
+      4: '已退款'
+    }
+    return texts[status] || '未知'
+  }
+
+  const loadShopInfo = async () => {
+    try {
+      const data = await fetchGetMyShop()
+      shopInfo.value = data
+    } catch (error) {
+      console.error('获取店铺信息失败:', error)
+    }
+  }
+
+  const openEditDialog = () => {
+    editDialogVisible.value = true
+  }
+
+  const refreshShopInfo = () => {
+    loadShopInfo()
+  }
+
+  const handleQuickAction = (action: string) => {
+    switch (action) {
+      case 'addProduct':
+        router.push('/product/list')
+        ElMessage.info('请在商品列表页添加新商品')
+        break
+      case 'orderList':
+        router.push('/order/list')
+        break
+      case 'productList':
+        router.push('/product/list')
+        break
+      case 'statistics':
+        ElMessage.info('数据统计功能开发中')
+        break
+    }
+  }
+
+  const goToProductList = () => {
+    router.push('/product/list')
+  }
+
+  const goToOrderList = () => {
+    router.push('/order/list')
+  }
+
+  onMounted(() => {
+    loadShopInfo()
+  })
+</script>
+
+<style scoped>
+  .stat-card {
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+</style>

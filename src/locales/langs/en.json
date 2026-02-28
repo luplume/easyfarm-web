@@ -279,6 +279,7 @@
     "shop": {
       "title": "Shop Management",
       "list": "Shop List",
+      "myShop": "My Shop",
       "data": "Shop Detail"
     },
     "product": {
