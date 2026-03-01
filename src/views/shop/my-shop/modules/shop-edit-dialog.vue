@@ -3,7 +3,7 @@
     v-model="visible"
     title="编辑店铺信息"
     size="450px"
-    :close-on-click-modal="false"
+    :close-on-click-modal="true"
     @close="handleClose"
   >
     <ElForm ref="formRef" :model="form" :rules="rules" label-width="100px" label-position="right">
@@ -17,7 +17,7 @@
       </ElFormItem>
 
       <ElFormItem label="店铺头像" prop="avatar">
-        <div>
+        <div class="avatar-container">
           <ElUpload
             class="avatar-uploader"
             :show-file-list="false"
@@ -203,7 +203,10 @@
           let avatarUrl = form.avatar
 
           if (pendingFile.value) {
-            const result = await fetchUploadImage({ file: pendingFile.value, directory: UPLOAD_PATHS.SHOP_AVATAR })
+            const result = await fetchUploadImage({
+              file: pendingFile.value,
+              directory: UPLOAD_PATHS.SHOP_AVATAR
+            })
             avatarUrl = result.url
           }
 
@@ -245,8 +248,14 @@
 </script>
 
 <style scoped>
+  .avatar-container {
+    display: flex;
+    flex-direction: column;
+  }
+
   .avatar-uploader {
-    display: inline-block;
+    display: block;
+    height: 80px;
   }
 
   .avatar-placeholder {
@@ -272,6 +281,14 @@
     border-radius: 8px;
     overflow: hidden;
     cursor: pointer;
+  }
+
+  .avatar-wrapper :deep(.el-image) {
+    display: block;
+  }
+
+  .avatar-wrapper :deep(.el-image__inner) {
+    vertical-align: top;
   }
 
   .avatar-overlay {
