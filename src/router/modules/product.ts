@@ -7,7 +7,7 @@ export const productRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.product.title',
     icon: 'ri:shopping-bag-line',
-    roles: ['SUPER', 'ADMIN']
+    roles: ['SUPER', 'ADMIN', 'FARMER']
   },
   children: [
     {
@@ -17,7 +17,7 @@ export const productRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.product.list',
         keepAlive: true,
-        roles: ['SUPER', 'ADMIN']
+        roles: ['SUPER', 'ADMIN', 'FARMER']
       }
     },
     {

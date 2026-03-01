@@ -35,6 +35,7 @@ export type CategoryUpdateParams = Pick<
 /** 商品列表项 */
 export interface ProductListItem {
   id: number
+  productCode: string
   productName: string
   price: number
   stock: number
@@ -60,7 +61,7 @@ export type ProductList = PaginatedResponse<ProductListItem>
 export type ProductSearchParams = Partial<
   Pick<
     ProductListItem,
-    'id' | 'productName' | 'categoryId' | 'farmerId' | 'shopId' | 'status'
+    'id' | 'productCode' | 'productName' | 'categoryId' | 'farmerId' | 'shopId' | 'status'
   > &
     CommonSearchParams
 >

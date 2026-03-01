@@ -7,7 +7,7 @@ export const orderRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.order.title',
     icon: 'ri:file-list-3-line',
-    roles: ['SUPER', 'ADMIN']
+    roles: ['SUPER', 'ADMIN', 'FARMER']
   },
   children: [
     {
@@ -17,7 +17,7 @@ export const orderRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.order.list',
         keepAlive: true,
-        roles: ['SUPER', 'ADMIN']
+        roles: ['SUPER', 'ADMIN', 'FARMER']
       }
     }
   ]

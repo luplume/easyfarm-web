@@ -71,6 +71,13 @@
 
   const formItems = computed(() => [
     {
+      label: '商品编码',
+      key: 'productCode',
+      type: 'input',
+      placeholder: '请输入商品编码',
+      clearable: true
+    },
+    {
       label: '商品名称',
       key: 'productName',
       type: 'input',
