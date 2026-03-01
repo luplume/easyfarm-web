@@ -15,6 +15,7 @@ export interface CategoryListItem {
   sort: number
   createdTime: string
   updatedTime: string
+  children?: CategoryListItem[]
 }
 
 /** 商品分类列表 */

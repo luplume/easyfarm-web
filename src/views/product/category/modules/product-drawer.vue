@@ -1,12 +1,12 @@
 <template>
-  <ElDialog
+  <ElDrawer
     v-model="visible"
     :title="dialogType === 'add' ? '新增分类' : '编辑分类'"
-    width="30%"
-    align-center
+    size="450px"
+    :close-on-click-modal="true"
     @close="handleClose"
   >
-    <ElForm ref="formRef" :model="form" :rules="rules" label-width="120px">
+    <ElForm ref="formRef" :model="form" :rules="rules" label-width="100px" label-position="right">
       <ElFormItem label="分类名称" prop="categoryName">
         <ElInput v-model="form.categoryName" placeholder="请输入分类名称" />
       </ElFormItem>
@@ -23,14 +23,14 @@
         />
       </ElFormItem>
       <ElFormItem label="排序" prop="sort">
-        <ElInputNumber v-model="form.sort" :min="0" :max="999" style="width: 100%" />
+        <ElInputNumber v-model="form.sort" :min="0" :max="999" />
       </ElFormItem>
     </ElForm>
     <template #footer>
       <ElButton @click="handleClose">取消</ElButton>
-      <ElButton type="primary" @click="handleSubmit">提交</ElButton>
+      <ElButton type="primary" @click="handleSubmit">保存</ElButton>
     </template>
-  </ElDialog>
+  </ElDrawer>
 </template>
 
 <script setup lang="ts">

@@ -115,7 +115,11 @@ export function fetchDeleteProductData(id: number) {
 }
 
 // 审核商品
-export function fetchAuditProduct(params: { id: number; auditStatus: number; auditRemark?: string }) {
+export function fetchAuditProduct(params: {
+  id: number
+  auditStatus: number
+  auditRemark?: string
+}) {
   return request.put({
     url: `/api/product/audit/${params.id}`,
     params: {

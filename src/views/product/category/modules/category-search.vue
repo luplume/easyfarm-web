@@ -40,13 +40,6 @@
       type: 'input',
       placeholder: '请输入分类名称',
       clearable: true
-    },
-    {
-      label: '父类名称',
-      key: 'parentName',
-      type: 'input',
-      placeholder: '请输入父类名称',
-      clearable: true
     }
   ])
 
