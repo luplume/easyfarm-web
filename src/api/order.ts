@@ -38,3 +38,27 @@ export function fetchDeleteOrder(id: number) {
     url: `/api/orders/delete/${id}`
   })
 }
+
+export function fetchCancelOrder(id: number) {
+  return request.put({
+    url: `/api/orders/${id}/cancel`
+  })
+}
+
+export function fetchShipOrder(id: number) {
+  return request.put({
+    url: `/api/orders/${id}/ship`
+  })
+}
+
+export function fetchCancelShip(id: number) {
+  return request.put({
+    url: `/api/orders/${id}/cancel-ship`
+  })
+}
+
+export function fetchConfirmReceive(id: number) {
+  return request.put({
+    url: `/api/orders/${id}/confirm`
+  })
+}

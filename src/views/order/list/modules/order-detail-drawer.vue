@@ -2,7 +2,7 @@
   <ElDrawer
     v-model="visible"
     title=""
-    size="1100px"
+    size="1000px"
     class="order-detail-drawer"
     :show-close="false"
     @close="handleClose"
@@ -84,7 +84,15 @@
             </div>
             <div class="info-item">
               <span class="info-label">联系电话：</span>
-              <span class="info-value">{{ maskPhone(orderData.consumerPhone) }}</span>
+              <span class="info-value">
+                {{
+                  showConsumerPhone ? orderData.consumerPhone : maskPhone(orderData.consumerPhone)
+                }}
+                <ElIcon class="phone-toggle-icon" @click="showConsumerPhone = !showConsumerPhone">
+                  <View v-if="!showConsumerPhone" />
+                  <Hide v-else />
+                </ElIcon>
+              </span>
             </div>
           </div>
 
@@ -96,7 +104,13 @@
             </div>
             <div class="info-item">
               <span class="info-label">联系电话：</span>
-              <span class="info-value">{{ maskPhone(orderData.phone) }}</span>
+              <span class="info-value">
+                {{ showReceiverPhone ? orderData.phone : maskPhone(orderData.phone) }}
+                <ElIcon class="phone-toggle-icon" @click="showReceiverPhone = !showReceiverPhone">
+                  <View v-if="!showReceiverPhone" />
+                  <Hide v-else />
+                </ElIcon>
+              </span>
             </div>
             <div class="info-item">
               <span class="info-label">收货地址：</span>
@@ -144,9 +158,9 @@
 </template>
 
 <script setup lang="ts">
-  import { Loading, DocumentCopy } from '@element-plus/icons-vue'
+  import { Loading, DocumentCopy, View, Hide } from '@element-plus/icons-vue'
   import { fetchGetOrderById } from '@/api/order'
-  import { ElMessage } from 'element-plus'
+  import { ElMessage, ElIcon } from 'element-plus'
 
   type OrderListItem = Api.Order.OrderListItem
 
@@ -175,7 +189,10 @@
 
   const loading = ref(false)
   const orderData = ref<OrderListItem | null>(null)
+  const showConsumerPhone = ref(false)
+  const showReceiverPhone = ref(false)
 
+  /** 订单进度标题 */
   const progressTitle = computed(() => {
     if (!orderData.value) return ''
     const status = orderData.value.status
@@ -190,6 +207,7 @@
     return titleMap[status] || '未知状态'
   })
 
+  /** 订单进度步骤激活状态 */
   const progressActive = computed(() => {
     if (!orderData.value) return 0
     const status = orderData.value.status
@@ -203,6 +221,7 @@
     return activeMap[status] || 0
   })
 
+  /** 手机号脱敏处理 */
   const maskPhone = (phone: string | undefined) => {
     if (!phone) return ''
     if (phone.length >= 7) {
@@ -211,6 +230,7 @@
     return phone
   }
 
+  /** 复制文本到剪贴板 */
   const copyText = async (text: string | undefined) => {
     if (!text) return
     try {
@@ -221,10 +241,12 @@
     }
   }
 
+  /** 复制订单号 */
   const copyOrderNo = () => {
     copyText(orderData.value?.orderNo)
   }
 
+  /** 加载订单详情数据 */
   const loadOrderDetail = async () => {
     if (!props.orderId) return
     loading.value = true
@@ -239,6 +261,7 @@
     }
   }
 
+  /** 监听弹窗显示状态，加载订单详情 */
   watch(
     () => props.modelValue,
     (val) => {
@@ -248,9 +271,12 @@
     }
   )
 
+  /** 关闭抽屉并重置状态 */
   const handleClose = () => {
     visible.value = false
     orderData.value = null
+    showConsumerPhone.value = false
+    showReceiverPhone.value = false
   }
 </script>
 
@@ -279,11 +305,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .title {
-    font-size: 18px;
-    color: var(--text-primary);
   }
 
   .order-meta {
@@ -368,7 +389,7 @@
   }
 
   .progress-title {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
     color: var(--text-primary);
   }
@@ -401,7 +422,7 @@
   }
 
   .section-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--text-primary);
     margin-bottom: 10px;
@@ -423,7 +444,7 @@
 
   .info-header {
     margin-bottom: 16px;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
   }
@@ -446,6 +467,17 @@
     word-break: break-all;
     display: inline-flex;
     align-items: center;
+    gap: 4px;
+  }
+
+  .phone-toggle-icon {
+    cursor: pointer;
+    color: var(--text-disabled);
+    margin-left: 4px;
+  }
+
+  .phone-toggle-icon:hover {
+    color: var(--el-color-primary);
   }
 
   .product-info-container {
