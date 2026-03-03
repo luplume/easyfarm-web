@@ -40,13 +40,14 @@
   const rules = {}
 
   /**
-   * 认证状态选项
+   * 状态选项
    */
-  const authStatusOptions = ref([
+  const statusOptions = ref([
     { label: '未认证', value: 0 },
     { label: '审核中', value: 1 },
     { label: '已认证', value: 2 },
-    { label: '认证失败', value: 3 }
+    { label: '认证失败', value: 3 },
+    { label: '禁用', value: 4 }
   ])
 
   /**
@@ -68,26 +69,33 @@
       clearable: true
     },
     {
-      label: '农场名称',
-      key: 'farmName',
+      label: '省份',
+      key: 'province',
       type: 'input',
-      placeholder: '请输入农场名称',
+      placeholder: '请输入省份',
       clearable: true
     },
     {
-      label: '农场地址',
-      key: 'farmAddress',
+      label: '城市',
+      key: 'city',
       type: 'input',
-      placeholder: '请输入农场地址',
+      placeholder: '请输入城市',
       clearable: true
     },
     {
-      label: '认证状态',
-      key: 'authStatus',
+      label: '区/县',
+      key: 'district',
+      type: 'input',
+      placeholder: '请输入区/县',
+      clearable: true
+    },
+    {
+      label: '状态',
+      key: 'status',
       type: 'select',
       props: {
-        placeholder: '请选择认证状态',
-        options: authStatusOptions.value,
+        placeholder: '请选择状态',
+        options: statusOptions.value,
         clearable: true
       }
     }

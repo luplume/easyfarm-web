@@ -32,9 +32,9 @@
       </ArtTable>
     </ElCard>
 
-    <!-- 农户认证弹窗 -->
-    <FarmerAuthDialog
-      v-model="authDialogVisible"
+    <!-- 农户认证抽屉 -->
+    <FarmerAuthDrawer
+      v-model="authDrawerVisible"
       :farmer-data="currentFarmerData"
       @success="refreshData"
     />
@@ -46,25 +46,25 @@
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetFarmerList } from '@/api/system-manage'
   import FarmerSearch from './modules/farmer-search.vue'
-  import FarmerAuthDialog from './modules/farmer-auth-dialog.vue'
+  import FarmerAuthDrawer from './modules/farmer-auth-drawer.vue'
   import { ElTag } from 'element-plus'
 
   defineOptions({ name: 'Farmer' })
 
   type FarmerListItem = Api.SystemManage.FarmerItem
 
-  // 搜索表单
   const searchForm = ref({
     realName: undefined,
     idCard: undefined,
-    farmName: undefined,
-    farmAddress: undefined,
-    authStatus: undefined
+    province: undefined,
+    city: undefined,
+    district: undefined,
+    status: undefined
   })
 
   const showSearchBar = ref(false)
 
-  const authDialogVisible = ref(false)
+  const authDrawerVisible = ref(false)
   const currentFarmerData = ref<FarmerListItem | undefined>(undefined)
 
   const {
@@ -80,7 +80,6 @@
     handleCurrentChange,
     refreshData
   } = useTable({
-    // 核心配置
     core: {
       apiFn: fetchGetFarmerList,
       apiParams: {
@@ -104,28 +103,27 @@
           minWidth: 180
         },
         {
-          prop: 'farmName',
-          label: '农场名称',
-          minWidth: 150,
-          showOverflowTooltip: true
+          prop: 'address',
+          label: '地址',
+          minWidth: 300,
+          showOverflowTooltip: true,
+          formatter: (row) => {
+            const parts = [row.province, row.city, row.district, row.detailAddress].filter(Boolean)
+            return parts.join('')
+          }
         },
         {
-          prop: 'farmAddress',
-          label: '农场地址',
-          minWidth: 200,
-          showOverflowTooltip: true
-        },
-        {
-          prop: 'authStatus',
-          label: '认证状态',
+          prop: 'status',
+          label: '状态',
           width: 120,
           formatter: (row) => {
             const statusConfig = {
               0: { type: 'info', text: '未认证' },
               1: { type: 'warning', text: '审核中' },
               2: { type: 'success', text: '已认证' },
-              3: { type: 'danger', text: '认证失败' }
-            }[row.authStatus] || { type: 'info', text: '未知' }
+              3: { type: 'danger', text: '认证失败' },
+              4: { type: 'danger', text: '禁用' }
+            }[row.status] || { type: 'info', text: '未知' }
             return h(
               ElTag,
               { type: statusConfig.type as 'success' | 'warning' | 'danger' | 'info' },
@@ -145,26 +143,30 @@
           width: 120,
           fixed: 'right',
           formatter: (row) =>
-            h('div', {
-              class: 'flex items-center'
-            }, [
-              ...(row.authStatus === 0 || row.authStatus === 1
-                ? [
-                    h(ArtButtonTable, {
-                      type: 'edit',
-                      icon: 'ri:id-card-line',
-                      onClick: () => showAuthDialog(row)
-                    })
-                  ]
-                : [])
-            ])
+            h(
+              'div',
+              {
+                class: 'flex items-center'
+              },
+              [
+                ...(row.status === 0 || row.status === 1
+                  ? [
+                      h(ArtButtonTable, {
+                        type: 'edit',
+                        icon: 'ri:id-card-line',
+                        onClick: () => showAuthDialog(row)
+                      })
+                    ]
+                  : [])
+              ]
+            )
         }
       ]
     }
   })
 
   const showAuthDialog = (row?: FarmerListItem) => {
-    authDialogVisible.value = true
+    authDrawerVisible.value = true
     currentFarmerData.value = row
   }
 
@@ -173,7 +175,6 @@
    * @param params 搜索参数
    */
   const handleSearch = (params: Record<string, any>) => {
-    // 搜索参数赋值
     Object.assign(searchParams, params)
     getData()
   }

@@ -7,19 +7,25 @@
       <ElFormItem label="身份证号" prop="idCard">
         <ElInput v-model="formData.idCard" placeholder="请输入身份证号" />
       </ElFormItem>
-      <ElFormItem label="农场名称" prop="farmName">
-        <ElInput v-model="formData.farmName" placeholder="请输入农场名称" />
+      <ElFormItem label="省份" prop="province">
+        <ElInput v-model="formData.province" placeholder="请输入省份" />
       </ElFormItem>
-      <ElFormItem label="农场地址" prop="farmAddress">
+      <ElFormItem label="城市" prop="city">
+        <ElInput v-model="formData.city" placeholder="请输入城市" />
+      </ElFormItem>
+      <ElFormItem label="区/县" prop="district">
+        <ElInput v-model="formData.district" placeholder="请输入区/县" />
+      </ElFormItem>
+      <ElFormItem label="详细地址" prop="detailAddress">
         <ElInput
-          v-model="formData.farmAddress"
-          placeholder="请输入农场地址"
+          v-model="formData.detailAddress"
+          placeholder="请输入详细地址"
           type="textarea"
           :rows="2"
         />
       </ElFormItem>
-      <ElFormItem label="认证文件URL" prop="authFileUrl">
-        <ElInput v-model="formData.authFileUrl" placeholder="请输入认证文件URL" />
+      <ElFormItem label="认证图片" prop="certificationImage">
+        <ElInput v-model="formData.certificationImage" placeholder="请输入认证图片URL" />
       </ElFormItem>
     </ElForm>
     <template #footer>
@@ -59,10 +65,12 @@
     userId: 0,
     realName: '',
     idCard: '',
-    farmName: '',
-    farmAddress: '',
-    authFileUrl: '',
-    authStatus: 0,
+    province: '',
+    city: '',
+    district: '',
+    detailAddress: '',
+    certificationImage: '',
+    status: 0,
     authTime: '',
     createdTime: '',
     updatedTime: ''
@@ -71,11 +79,12 @@
   const rules = ref({
     realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
     idCard: [{ required: true, message: '请输入身份证号', trigger: 'blur' }],
-    farmName: [{ required: true, message: '请输入农场名称', trigger: 'blur' }],
-    farmAddress: [{ required: true, message: '请输入农场地址', trigger: 'blur' }]
+    province: [{ required: true, message: '请输入省份', trigger: 'blur' }],
+    city: [{ required: true, message: '请输入城市', trigger: 'blur' }],
+    district: [{ required: true, message: '请输入区/县', trigger: 'blur' }],
+    detailAddress: [{ required: true, message: '请输入详细地址', trigger: 'blur' }]
   })
 
-  // 监听 modelValue 变化
   watch(
     () => props.modelValue,
     (newValue) => {
@@ -83,7 +92,6 @@
     }
   )
 
-  // 监听 farmerData 变化
   watch(
     () => props.farmerData,
     (newValue) => {
@@ -94,7 +102,6 @@
     { deep: true, immediate: true }
   )
 
-  // 监听 dialogVisible 变化
   watch(dialogVisible, (newValue) => {
     emit('update:modelValue', newValue)
   })

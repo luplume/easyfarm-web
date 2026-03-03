@@ -15,7 +15,9 @@ export const FARMER_STATUS = {
   /** 已认证 */
   APPROVED: 2,
   /** 认证失败 */
-  FAILED: 3
+  FAILED: 3,
+  /** 禁用 */
+  DISABLED: 4
 } as const
 
 /**
@@ -29,7 +31,9 @@ export const FARMER_STATUS_CODE = {
   /** 已认证 */
   APPROVED: 'APPROVED',
   /** 认证失败 */
-  FAILED: 'FAILED'
+  FAILED: 'FAILED',
+  /** 禁用 */
+  DISABLED: 'DISABLED'
 } as const
 
 /**
@@ -43,7 +47,9 @@ export const FARMER_STATUS_NAME = {
   /** 已认证 */
   APPROVED: '已认证',
   /** 认证失败 */
-  FAILED: '认证失败'
+  FAILED: '认证失败',
+  /** 禁用 */
+  DISABLED: '禁用'
 } as const
 
 /**
@@ -57,7 +63,9 @@ export enum FarmerStatus {
   /** 已认证 */
   APPROVED = 2,
   /** 认证失败 */
-  FAILED = 3
+  FAILED = 3,
+  /** 禁用 */
+  DISABLED = 4
 }
 
 /**
@@ -71,7 +79,9 @@ export enum FarmerStatusCode {
   /** 已认证 */
   APPROVED = 'APPROVED',
   /** 认证失败 */
-  FAILED = 'FAILED'
+  FAILED = 'FAILED',
+  /** 禁用 */
+  DISABLED = 'DISABLED'
 }
 
 /**

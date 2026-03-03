@@ -117,8 +117,8 @@ export function fetchSubmitFarmerAuth(params: Api.SystemManage.FarmerAuthParams)
 }
 
 // 审核农户认证
-export function fetchAuditFarmerAuth(id: number, authStatus: number) {
+export function fetchAuditFarmerAuth(id: number, status: number) {
   return request.put({
-    url: `/api/farmer/auditAuth/${id}?authStatus=${authStatus}`
+    url: `/api/farmer/auditAuth/${id}?status=${status}`
   })
 }

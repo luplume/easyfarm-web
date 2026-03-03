@@ -117,10 +117,12 @@ export interface FarmerItem {
   userId: number
   realName: string
   idCard: string
-  farmName: string
-  farmAddress: string
-  authFileUrl: string
-  authStatus: number
+  province: string
+  city: string
+  district: string
+  detailAddress: string
+  certificationImage: string
+  status: number
   authTime: string
   createdTime: string
   updatedTime: string
@@ -133,7 +135,7 @@ export type FarmerList = PaginatedResponse<FarmerItem>
 export type FarmerSearchParams = Partial<
   Pick<
     FarmerItem,
-    'id' | 'userId' | 'realName' | 'idCard' | 'farmName' | 'farmAddress' | 'authStatus'
+    'id' | 'userId' | 'realName' | 'idCard' | 'province' | 'city' | 'district' | 'status'
   > &
     CommonSearchParams
 >
@@ -141,7 +143,14 @@ export type FarmerSearchParams = Partial<
 /** 农户新增参数 */
 export type FarmerAddParams = Pick<
   FarmerItem,
-  'userId' | 'realName' | 'idCard' | 'farmName' | 'farmAddress' | 'authFileUrl'
+  | 'userId'
+  | 'realName'
+  | 'idCard'
+  | 'province'
+  | 'city'
+  | 'district'
+  | 'detailAddress'
+  | 'certificationImage'
 >
 
 /** 农户更新参数 */
@@ -150,5 +159,12 @@ export type FarmerUpdateParams = FarmerItem
 /** 农户认证参数 */
 export type FarmerAuthParams = Pick<
   FarmerItem,
-  'userId' | 'realName' | 'idCard' | 'farmName' | 'farmAddress' | 'authFileUrl'
+  | 'userId'
+  | 'realName'
+  | 'idCard'
+  | 'province'
+  | 'city'
+  | 'district'
+  | 'detailAddress'
+  | 'certificationImage'
 >
