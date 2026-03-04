@@ -109,16 +109,18 @@ export function fetchDeleteFarmer(id: number) {
 }
 
 // 提交农户认证
-export function fetchSubmitFarmerAuth(params: Api.SystemManage.FarmerAuthParams) {
+export function fetchFarmerAuth(params: Api.SystemManage.FarmerAuthParams) {
   return request.post({
-    url: '/api/farmer/submitAuth',
+    url: '/api/farmer/auth',
     params
   })
 }
 
 // 审核农户认证
-export function fetchAuditFarmerAuth(id: number, status: number) {
+export function fetchFarmerAudit(id: number, status: number, remark?: string) {
   return request.put({
-    url: `/api/farmer/auditAuth/${id}?status=${status}`
+    url: `/api/farmer/audit/${id}`,
+    params: { status, remark },
+    data: {}
   })
 }

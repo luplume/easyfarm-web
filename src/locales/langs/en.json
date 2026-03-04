@@ -273,6 +273,7 @@
     },
     "farmer": {
       "title": "Farmer Management",
+      "intro": "Become a Farmer",
       "list": "Farmer List",
       "audit": "Audit Auth"
     },

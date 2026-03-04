@@ -123,6 +123,7 @@ export interface FarmerItem {
   detailAddress: string
   certificationImage: string
   status: number
+  remark: string
   authTime: string
   createdTime: string
   updatedTime: string
@@ -158,12 +159,5 @@ export type FarmerUpdateParams = FarmerItem
 /** 农户认证参数 */
 export type FarmerAuthParams = Pick<
   FarmerItem,
-  | 'userId'
-  | 'realName'
-  | 'idCard'
-  | 'province'
-  | 'city'
-  | 'district'
-  | 'detailAddress'
-  | 'certificationImage'
+  'realName' | 'idCard' | 'province' | 'city' | 'district' | 'detailAddress' | 'certificationImage'
 >
