@@ -37,7 +37,7 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetFarmerList, fetchAuditFarmerAuth } from '@/api/system-manage'
+  import { fetchGetFarmerList, fetchFarmerAudit } from '@/api/system-manage'
   import FarmerSearch from './modules/farmer-search.vue'
   import { ElTag, ElMessageBox, ElMessage } from 'element-plus'
   import { FARMER_STATUS } from '@/utils'
@@ -176,7 +176,7 @@
       })
 
       const newStatus = isDisabled ? FARMER_STATUS.APPROVED : FARMER_STATUS.DISABLED
-      await fetchAuditFarmerAuth(row.id, newStatus)
+      await fetchFarmerAudit(row.id, newStatus, '')
 
       ElMessage.success(`${action}成功`)
       await getData()

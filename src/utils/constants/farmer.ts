@@ -8,9 +8,9 @@
  * 农户状态常量
  */
 export const FARMER_STATUS = {
-  /** 待认证 */
+  /** 未认证
   PENDING: 0,
-  /** 审核中 */
+  /** 待审核 */
   AUDITING: 1,
   /** 已认证 */
   APPROVED: 2,
@@ -24,9 +24,9 @@ export const FARMER_STATUS = {
  * 农户状态编码常量
  */
 export const FARMER_STATUS_CODE = {
-  /** 待认证 */
+  /** 未认证 */
   PENDING: 'PENDING',
-  /** 审核中 */
+  /** 待审核 */
   AUDITING: 'AUDITING',
   /** 已认证 */
   APPROVED: 'APPROVED',
@@ -40,10 +40,10 @@ export const FARMER_STATUS_CODE = {
  * 农户状态名称常量
  */
 export const FARMER_STATUS_NAME = {
-  /** 待认证 */
-  PENDING: '待认证',
-  /** 审核中 */
-  AUDITING: '审核中',
+  /** 未认证 */
+  PENDING: '未认证',
+  /** 待审核 */
+  AUDITING: '待审核',
   /** 已认证 */
   APPROVED: '已认证',
   /** 认证失败 */
@@ -56,9 +56,9 @@ export const FARMER_STATUS_NAME = {
  * 农户状态枚举
  */
 export enum FarmerStatus {
-  /** 待认证 */
+  /** 未认证 */
   PENDING = 0,
-  /** 审核中 */
+  /** 待审核 */
   AUDITING = 1,
   /** 已认证 */
   APPROVED = 2,
@@ -72,9 +72,9 @@ export enum FarmerStatus {
  * 农户状态编码枚举
  */
 export enum FarmerStatusCode {
-  /** 待认证 */
+  /** 未认证 */
   PENDING = 'PENDING',
-  /** 审核中 */
+  /** 待审核 */
   AUDITING = 'AUDITING',
   /** 已认证 */
   APPROVED = 'APPROVED',

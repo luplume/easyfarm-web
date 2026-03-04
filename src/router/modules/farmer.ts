@@ -22,7 +22,7 @@ export const farmerRoutes: AppRouteRecord = {
     },
     {
       path: 'audit',
-      name: 'AuditAuth',
+      name: 'FarmerAudit',
       component: '/farmer/audit',
       meta: {
         title: 'menus.farmer.audit',
