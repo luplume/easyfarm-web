@@ -31,41 +31,28 @@
       >
       </ArtTable>
     </ElCard>
-
-    <!-- 农户认证抽屉 -->
-    <FarmerAuthDrawer
-      v-model="authDrawerVisible"
-      :farmer-data="currentFarmerData"
-      @success="refreshData"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetFarmerList } from '@/api/system-manage'
+  import { fetchGetFarmerList, fetchAuditFarmerAuth } from '@/api/system-manage'
   import FarmerSearch from './modules/farmer-search.vue'
-  import FarmerAuthDrawer from './modules/farmer-auth-drawer.vue'
-  import { ElTag } from 'element-plus'
+  import { ElTag, ElMessageBox, ElMessage } from 'element-plus'
+  import { FARMER_STATUS } from '@/utils'
 
   defineOptions({ name: 'Farmer' })
-
-  type FarmerListItem = Api.SystemManage.FarmerItem
+  const defaultStatusList = [FARMER_STATUS.APPROVED, FARMER_STATUS.DISABLED]
 
   const searchForm = ref({
     realName: undefined,
     idCard: undefined,
-    province: undefined,
-    city: undefined,
-    district: undefined,
-    status: undefined
+    address: undefined,
+    statusList: defaultStatusList
   })
 
   const showSearchBar = ref(false)
-
-  const authDrawerVisible = ref(false)
-  const currentFarmerData = ref<FarmerListItem | undefined>(undefined)
 
   const {
     columns,
@@ -84,7 +71,8 @@
       apiFn: fetchGetFarmerList,
       apiParams: {
         current: 1,
-        size: 10
+        size: 10,
+        statusList: defaultStatusList
       },
       columnsFactory: () => [
         {
@@ -122,7 +110,7 @@
               1: { type: 'warning', text: '审核中' },
               2: { type: 'success', text: '已认证' },
               3: { type: 'danger', text: '认证失败' },
-              4: { type: 'danger', text: '禁用' }
+              4: { type: 'warning', text: '禁用' }
             }[row.status] || { type: 'info', text: '未知' }
             return h(
               ElTag,
@@ -140,35 +128,28 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 120,
+          width: 80,
           fixed: 'right',
-          formatter: (row) =>
-            h(
-              'div',
-              {
-                class: 'flex items-center'
-              },
-              [
-                ...(row.status === 0 || row.status === 1
-                  ? [
-                      h(ArtButtonTable, {
-                        type: 'edit',
-                        icon: 'ri:id-card-line',
-                        onClick: () => showAuthDialog(row)
-                      })
-                    ]
-                  : [])
-              ]
-            )
+          formatter: (row) => {
+            const isDisabled = row.status === FARMER_STATUS.DISABLED
+            return h('div', [
+              h(ArtButtonTable, {
+                type: 'edit',
+                icon: isDisabled ? 'ri:lock-unlock-line' : 'ri:lock-line',
+                iconClass: isDisabled ? 'bg-success/12 text-success' : 'bg-warning/12 text-warning',
+                onClick: () => handleToggleStatus(row)
+              })
+            ])
+          }
         }
       ]
+    },
+    hooks: {
+      resetFormCallback: () => {
+        searchForm.value.statusList = defaultStatusList
+      }
     }
   })
-
-  const showAuthDialog = (row?: FarmerListItem) => {
-    authDrawerVisible.value = true
-    currentFarmerData.value = row
-  }
 
   /**
    * 搜索处理
@@ -177,5 +158,32 @@
   const handleSearch = (params: Record<string, any>) => {
     Object.assign(searchParams, params)
     getData()
+  }
+
+  /**
+   * 切换农户状态（禁用/解禁）
+   * @param row 农户信息
+   */
+  const handleToggleStatus = async (row: any) => {
+    const isDisabled = row.status === FARMER_STATUS.DISABLED
+    const action = isDisabled ? '解禁' : '禁用'
+
+    try {
+      await ElMessageBox.confirm(`确定要${action}农户"${row.realName}"吗？`, '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+
+      const newStatus = isDisabled ? FARMER_STATUS.APPROVED : FARMER_STATUS.DISABLED
+      await fetchAuditFarmerAuth(row.id, newStatus)
+
+      ElMessage.success(`${action}成功`)
+      await getData()
+    } catch (error) {
+      if (error !== 'cancel') {
+        ElMessage.error(`${action}失败`)
+      }
+    }
   }
 </script>

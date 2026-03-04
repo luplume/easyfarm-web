@@ -133,11 +133,10 @@ export type FarmerList = PaginatedResponse<FarmerItem>
 
 /** 农户搜索参数 */
 export type FarmerSearchParams = Partial<
-  Pick<
-    FarmerItem,
-    'id' | 'userId' | 'realName' | 'idCard' | 'province' | 'city' | 'district' | 'status'
-  > &
-    CommonSearchParams
+  Pick<FarmerItem, 'id' | 'userId' | 'realName' | 'idCard' | 'status'> & {
+    address?: string
+    statusList?: number[]
+  } & CommonSearchParams
 >
 
 /** 农户新增参数 */

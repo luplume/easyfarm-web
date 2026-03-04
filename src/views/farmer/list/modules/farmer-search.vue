@@ -43,10 +43,7 @@
    * 状态选项
    */
   const statusOptions = ref([
-    { label: '未认证', value: 0 },
-    { label: '审核中', value: 1 },
     { label: '已认证', value: 2 },
-    { label: '认证失败', value: 3 },
     { label: '禁用', value: 4 }
   ])
 
@@ -69,29 +66,15 @@
       clearable: true
     },
     {
-      label: '省份',
-      key: 'province',
+      label: '地址',
+      key: 'address',
       type: 'input',
-      placeholder: '请输入省份',
-      clearable: true
-    },
-    {
-      label: '城市',
-      key: 'city',
-      type: 'input',
-      placeholder: '请输入城市',
-      clearable: true
-    },
-    {
-      label: '区/县',
-      key: 'district',
-      type: 'input',
-      placeholder: '请输入区/县',
+      placeholder: '请输入地址(省/市/区/详细地址)',
       clearable: true
     },
     {
       label: '状态',
-      key: 'status',
+      key: 'statusList',
       type: 'select',
       props: {
         placeholder: '请选择状态',
