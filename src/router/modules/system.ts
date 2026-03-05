@@ -43,7 +43,7 @@ export const systemRoutes: AppRouteRecord = {
     {
       path: 'user-center',
       name: 'UserCenter',
-      component: '/system/user-center',
+      component: '/user/user-center',
       meta: {
         title: 'menus.system.userCenter',
         isHide: true,

@@ -7,7 +7,7 @@ export const userRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.user.title',
     icon: 'ri:user-3-line',
-    roles: ['SUPER', 'ADMIN']
+    roles: ['SUPER', 'ADMIN', 'FARMER', 'CONSUMER']
   },
   children: [
     {
@@ -41,9 +41,9 @@ export const userRoutes: AppRouteRecord = {
       }
     },
     {
-      path: 'center',
+      path: 'user-center',
       name: 'UserCenter',
-      component: '/user/center',
+      component: '/user/user-center',
       meta: {
         title: 'menus.user.center',
         isHide: true,
