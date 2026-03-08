@@ -26,9 +26,15 @@
             accept="image/*"
           >
             <div v-if="previewUrl" class="avatar-wrapper">
-              <ElImage :src="previewUrl" class="w-20 h-20 rounded-lg object-cover" fit="cover" />
-              <div class="avatar-overlay" @click.stop="handleRemoveAvatar">
-                <ArtSvgIcon icon="ri:delete-bin-line" class="text-white text-lg" />
+              <ElImage
+                :src="previewUrl"
+                :preview-src-list="[previewUrl]"
+                class="w-20 h-20 rounded-lg object-cover"
+                fit="cover"
+                @click.stop
+              />
+              <div class="avatar-delete" @click.stop="handleRemoveAvatar">
+                <ArtSvgIcon icon="ri:close-line" class="text-white text-sm" />
               </div>
             </div>
             <div v-else class="avatar-placeholder">
@@ -291,21 +297,23 @@
     vertical-align: top;
   }
 
-  .avatar-overlay {
+  .avatar-delete {
     position: absolute;
     top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    right: 0;
+    width: 20px;
+    height: 20px;
     background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 0 8px 0 8px;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
     opacity: 0;
     transition: opacity 0.3s;
   }
 
-  .avatar-wrapper:hover .avatar-overlay {
+  .avatar-wrapper:hover .avatar-delete {
     opacity: 1;
   }
 </style>

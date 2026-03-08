@@ -19,11 +19,13 @@
             <div v-if="form.coverImage" class="cover-wrapper">
               <ElImage
                 :src="form.coverImage"
+                :preview-src-list="[form.coverImage]"
                 class="w-20 h-20 rounded-lg object-cover"
                 fit="cover"
+                @click.stop
               />
-              <div class="cover-overlay" @click.stop="handleRemoveCover">
-                <ArtSvgIcon icon="ri:delete-bin-line" class="text-white text-lg" />
+              <div class="cover-delete" @click.stop="handleRemoveCover">
+                <ArtSvgIcon icon="ri:close-line" class="text-white text-sm" />
               </div>
             </div>
             <div v-else class="cover-placeholder">
@@ -112,8 +114,14 @@
         <div class="gallery-section">
           <div class="gallery-grid">
             <div v-for="(img, index) in form.sliderImages" :key="index" class="gallery-item">
-              <ElImage :src="img" fit="cover" class="gallery-image" />
-              <div class="gallery-delete" @click="handleRemoveImage(index)">
+              <ElImage
+                :src="img"
+                :preview-src-list="form.sliderImages"
+                :initial-index="index"
+                fit="cover"
+                class="gallery-image"
+              />
+              <div class="gallery-delete" @click.stop="handleRemoveImage(index)">
                 <ArtSvgIcon icon="ri:close-line" class="text-white text-sm" />
               </div>
             </div>
@@ -430,21 +438,23 @@
     vertical-align: top;
   }
 
-  .cover-overlay {
+  .cover-delete {
     position: absolute;
     top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    right: 0;
+    width: 20px;
+    height: 20px;
     background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 0 8px 0 8px;
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
     opacity: 0;
     transition: opacity 0.3s;
   }
 
-  .cover-wrapper:hover .cover-overlay {
+  .cover-wrapper:hover .cover-delete {
     opacity: 1;
   }
 
