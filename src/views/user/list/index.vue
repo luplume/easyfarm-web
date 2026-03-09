@@ -82,7 +82,7 @@
     phone: undefined,
     email: undefined,
     status: undefined,
-    role_id: undefined
+    roleId: undefined
   })
 
   const showSearchBar = ref(false)

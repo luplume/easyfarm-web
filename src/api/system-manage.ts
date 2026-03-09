@@ -11,7 +11,7 @@ export function fetchGetMenuList() {
 // 获取用户列表
 export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
   return request.get<Api.SystemManage.UserList>({
-    url: '/api/user/page',
+    url: '/api/users',
     params
   })
 }
@@ -19,15 +19,15 @@ export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
 // 新增用户
 export function fetchAddUser(params: Api.SystemManage.UserAddParams) {
   return request.post({
-    url: '/api/user/add',
+    url: '/api/users',
     params
   })
 }
 
 // 更新用户
-export function fetchUpdateUser(params: Api.SystemManage.UserUpdateParams) {
+export function fetchUpdateUser(id: number, params: Api.SystemManage.UserUpdateParams) {
   return request.put({
-    url: '/api/user/update',
+    url: `/api/users/${id}`,
     params
   })
 }
@@ -35,7 +35,7 @@ export function fetchUpdateUser(params: Api.SystemManage.UserUpdateParams) {
 // 删除用户
 export function fetchDeleteUser(id: number) {
   return request.del({
-    url: `/api/user/delete/${id}`
+    url: `/api/users/${id}`
   })
 }
 

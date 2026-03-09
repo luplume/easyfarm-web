@@ -108,7 +108,7 @@
     },
     {
       label: '角色',
-      key: 'role_id',
+      key: 'roleId',
       type: 'select',
       props: {
         placeholder: '请选择角色',

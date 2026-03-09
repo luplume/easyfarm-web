@@ -222,10 +222,12 @@
             ElMessage.success('添加成功')
           } else {
             // 编辑用户
-            await fetchUpdateUser({
-              ...form,
-              id: props.userData?.id
-            } as any)
+            await fetchUpdateUser(
+              props.userData?.id as number,
+              {
+                ...form
+              } as any
+            )
             ElMessage.success('更新成功')
           }
 
