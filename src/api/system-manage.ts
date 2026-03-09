@@ -124,3 +124,30 @@ export function fetchFarmerAudit(id: number, status: number, remark?: string) {
     data: {}
   })
 }
+
+// 获取当前用户信息
+export function fetchGetCurrentUserInfo() {
+  return request.get<Api.Auth.UserInfo>({
+    url: '/api/users/me'
+  })
+}
+
+// 修改密码
+export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
+  return request.put<Api.Common.Response>({
+    url: '/api/users/me/password',
+    params,
+    showSuccessMessage: true,
+    showErrorMessage: true
+  })
+}
+
+// 更新当前用户信息
+export function fetchUpdateCurrentUser(params: Api.Auth.UpdateCurrentUserParams) {
+  return request.put<Api.Common.Response>({
+    url: '/api/users/me',
+    params,
+    showSuccessMessage: true,
+    showErrorMessage: true
+  })
+}

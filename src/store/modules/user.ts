@@ -42,7 +42,7 @@ import { setPageTitle } from '@/utils/router'
 import { resetRouterState } from '@/router/guards/beforeEach'
 import { useMenuStore } from './menu'
 import { StorageConfig } from '@/utils/storage/storage-config'
-import { fetchGetCurrentUserInfo } from '@/api/auth'
+import { fetchGetCurrentUserInfo } from '@/api/system-manage'
 
 /**
  * 用户状态管理

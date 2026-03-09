@@ -156,7 +156,7 @@
 <script setup lang="ts">
   import { useUserStore } from '@/store/modules/user'
   import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchChangePassword, fetchUpdateCurrentUser } from '@/api/auth'
+  import { fetchChangePassword, fetchUpdateCurrentUser } from '@/api/system-manage'
 
   defineOptions({ name: 'UserCenter' })
 
