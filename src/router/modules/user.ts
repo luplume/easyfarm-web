@@ -31,16 +31,6 @@ export const userRoutes: AppRouteRecord = {
       }
     },
     {
-      path: 'admin',
-      name: 'Admin',
-      component: '/user/admin',
-      meta: {
-        title: 'menus.user.admin',
-        keepAlive: true,
-        roles: ['SUPER', 'ADMIN']
-      }
-    },
-    {
       path: 'user-center',
       name: 'UserCenter',
       component: '/user/user-center',

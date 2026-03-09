@@ -1,5 +1,4 @@
 import request from '@/utils/http'
-// import { useUserStore } from '@/store/modules/user'
 
 /**
  * 登录
@@ -10,8 +9,6 @@ export function fetchLogin(params: Api.Auth.LoginParams) {
   return request.post<Api.Auth.LoginResponse>({
     url: '/api/auth/login',
     params
-    // showSuccessMessage: true // 显示成功消息
-    // showErrorMessage: false // 不显示错误消息
   })
 }
 
@@ -31,22 +28,8 @@ export function fetchGetCurrentUserInfo() {
  * @returns 修改结果
  */
 export function fetchChangePassword(params: Api.Auth.ChangePasswordParams) {
-  return request.post<Api.Common.Response>({
-    url: '/api/auth/updatePassword',
-    params,
-    showSuccessMessage: true,
-    showErrorMessage: true
-  })
-}
-
-/**
- * 更新用户信息
- * @param params 用户信息参数
- * @returns 更新结果
- */
-export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
   return request.put<Api.Common.Response>({
-    url: '/api/user/update',
+    url: '/api/auth/me/password',
     params,
     showSuccessMessage: true,
     showErrorMessage: true
@@ -58,9 +41,9 @@ export function fetchUpdateUser(params: Api.Auth.UpdateUserParams) {
  * @param params 用户信息参数
  * @returns 更新结果
  */
-export function fetchUpdateCurrentUser(params: Api.Auth.UpdateUserParams) {
+export function fetchUpdateCurrentUser(params: Api.Auth.UpdateCurrentUserParams) {
   return request.put<Api.Common.Response>({
-    url: '/api/auth/updateCurrentUser',
+    url: '/api/auth/me',
     params,
     showSuccessMessage: true,
     showErrorMessage: true

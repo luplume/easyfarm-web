@@ -35,22 +35,9 @@ export interface ChangePasswordParams {
   newPassword: string
 }
 
-/** 更新用户信息参数 */
-export interface UpdateUserParams {
-  /** 用户名 */
+export interface UpdateCurrentUserParams {
   username?: string
-  /** 邮箱 */
-  email?: string
-  /** 手机号 */
   phone?: string
-  /** 地址 */
-  address?: string
-  /** 性别 */
-  sex?: string
-  /** 昵称 */
-  nickName?: string
-  /** 真实姓名 */
-  realName?: string
-  /** 个人介绍 */
-  description?: string
+  email?: string
+  avatar?: string
 }
