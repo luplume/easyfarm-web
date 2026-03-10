@@ -133,3 +133,9 @@ export interface FarmerAuditParams {
   /** 备注 */
   remark?: string
 }
+
+/** 农户禁用/解禁参数 */
+export interface FarmerToggleStatusParams {
+  /** 状态 */
+  status: FarmerStatus
+}

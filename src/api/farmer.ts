@@ -47,6 +47,13 @@ export function fetchFarmerAudit(id: number, params: Api.Farmer.FarmerAuditParam
   })
 }
 
+export function fetchToggleFarmerStatus(id: number, params: Api.Farmer.FarmerToggleStatusParams) {
+  return request.put<void>({
+    url: `/api/farmers/${id}/toggle-status`,
+    params
+  })
+}
+
 export function fetchCurrentFarmer() {
   return request.get<Api.Farmer.FarmerInfo>({
     url: '/api/farmers/current'
