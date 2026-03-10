@@ -86,8 +86,8 @@
 <script setup lang="ts">
   import type { FormInstance, FormRules, UploadFile } from 'element-plus'
   import { Plus } from '@element-plus/icons-vue'
-  import { fetchFarmerAuth } from '@/api/system-manage'
-  import { fetchUploadImage } from '@/api/upload'
+  import { fetchFarmerAuth } from '@/api/farmer'
+  import { fetchUploadImage, fetchDeleteFile } from '@/api/upload'
   import { UPLOAD_LIMITS, UPLOAD_PATHS, regionData, codeToText } from '@/utils/constants'
 
   interface Props {
@@ -188,11 +188,13 @@
       }
 
       loading.value = true
+      let uploadedImageUrl = ''
       try {
         const uploadResult = await fetchUploadImage({
           file: pendingFile.value,
           directory: UPLOAD_PATHS.FARMER_AUTH
         })
+        uploadedImageUrl = uploadResult.url
 
         const province = form.region[0] ? codeToText[form.region[0]] || '' : ''
         const city = form.region[1] ? codeToText[form.region[1]] || '' : ''
@@ -205,7 +207,7 @@
           city,
           district,
           detailAddress: form.detailAddress,
-          certificationImage: uploadResult.url
+          certificationImage: uploadedImageUrl
         })
 
         ElMessage.success('认证申请提交成功，请等待审核')
@@ -213,7 +215,13 @@
         handleClose()
       } catch (error) {
         console.error('提交认证失败:', error)
-        // ElMessage.error('提交认证失败，请重试')
+        if (uploadedImageUrl) {
+          try {
+            await fetchDeleteFile({ fileUrl: uploadedImageUrl })
+          } catch (deleteError) {
+            console.error('删除上传图片失败:', deleteError)
+          }
+        }
       } finally {
         loading.value = false
       }

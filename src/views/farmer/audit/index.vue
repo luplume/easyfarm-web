@@ -44,7 +44,7 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetFarmerList } from '@/api/system-manage'
+  import { fetchFarmerPage } from '@/api/farmer'
   import FarmerSearch from './modules/farmer-search.vue'
   import FarmerAuditDrawer from './modules/farmer-audit-drawer.vue'
   import { ElTag } from 'element-plus'
@@ -52,7 +52,7 @@
 
   defineOptions({ name: 'Farmer' })
 
-  type FarmerListItem = Api.SystemManage.FarmerItem
+  type FarmerListItem = Api.Farmer.FarmerInfo
 
   const defaultStatusList = [FARMER_STATUS.AUDITING, FARMER_STATUS.FAILED]
 
@@ -82,7 +82,7 @@
     refreshData
   } = useTable({
     core: {
-      apiFn: fetchGetFarmerList,
+      apiFn: fetchFarmerPage,
       apiParams: {
         current: 1,
         size: 10,

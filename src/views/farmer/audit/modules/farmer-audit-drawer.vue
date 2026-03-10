@@ -37,12 +37,12 @@
 </template>
 
 <script setup lang="ts">
-  import { fetchFarmerAudit } from '@/api/system-manage'
+  import { fetchFarmerAudit } from '@/api/farmer'
   import { ElMessage } from 'element-plus'
 
   interface Props {
     modelValue: boolean
-    farmerData?: Api.SystemManage.FarmerItem
+    farmerData?: Api.Farmer.FarmerInfo
   }
 
   interface Emits {
@@ -96,7 +96,10 @@
 
     loading.value = true
     try {
-      await fetchFarmerAudit(props.farmerData.id, auditStatus.value, auditRemark.value)
+      await fetchFarmerAudit(props.farmerData.id, {
+        status: auditStatus.value,
+        remark: auditRemark.value
+      })
       ElMessage.success('审核成功')
       emit('success')
       handleClose()

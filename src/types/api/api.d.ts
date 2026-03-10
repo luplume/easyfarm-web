@@ -10,6 +10,7 @@ import * as SystemManageTypes from './system-manage'
 import * as ProductTypes from './product'
 import * as OrderTypes from './order'
 import * as ShopTypes from './shop'
+import * as FarmerTypes from './farmer'
 
 declare global {
   namespace Api {
@@ -19,6 +20,7 @@ declare global {
     export import Product = ProductTypes
     export import Order = OrderTypes
     export import Shop = ShopTypes
+    export import Farmer = FarmerTypes
   }
 }
 
