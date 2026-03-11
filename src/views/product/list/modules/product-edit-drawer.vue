@@ -354,7 +354,6 @@
 
       if (isEdit.value) {
         const submitData = {
-          id: form.id,
           productName: form.productName,
           categoryId: form.categoryId,
           price: form.price,
@@ -366,7 +365,7 @@
           description: form.description || undefined
         }
 
-        await fetchUpdateProduct(submitData as any)
+        await fetchUpdateProduct(form.id, submitData as any)
         ElMessage.success('修改成功')
       } else {
         const addData = {

@@ -41,7 +41,7 @@ export function fetchDeleteCategory(id: number) {
 // 获取商品列表
 export function fetchGetProductList(params: Api.Product.ProductSearchParams) {
   return request.get<Api.Product.ProductList>({
-    url: '/api/product/page',
+    url: '/api/products',
     params
   })
 }
@@ -49,22 +49,22 @@ export function fetchGetProductList(params: Api.Product.ProductSearchParams) {
 // 获取商品详情
 export function fetchGetProductById(id: number) {
   return request.get<Api.Product.ProductListItem>({
-    url: `/api/product/${id}`
+    url: `/api/products/${id}`
   })
 }
 
 // 新增商品
 export function fetchAddProduct(params: Api.Product.ProductAddParams) {
   return request.post({
-    url: '/api/product/add',
+    url: '/api/products',
     params
   })
 }
 
 // 更新商品
-export function fetchUpdateProduct(params: Api.Product.ProductUpdateParams) {
+export function fetchUpdateProduct(id: number, params: Api.Product.ProductUpdateParams) {
   return request.put({
-    url: '/api/product/update',
+    url: `/api/products/${id}`,
     params
   })
 }
@@ -72,7 +72,7 @@ export function fetchUpdateProduct(params: Api.Product.ProductUpdateParams) {
 // 删除商品
 export function fetchDeleteProduct(id: number) {
   return request.del({
-    url: `/api/product/delete/${id}`
+    url: `/api/products/${id}`
   })
 }
 
@@ -121,7 +121,7 @@ export function fetchAuditProduct(params: {
   auditRemark?: string
 }) {
   return request.put({
-    url: `/api/product/audit/${params.id}`,
+    url: `/api/products/${params.id}/audit`,
     params: {
       auditStatus: params.auditStatus,
       auditRemark: params.auditRemark

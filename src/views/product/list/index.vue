@@ -104,7 +104,7 @@
 
   const handleEditConfirm = async (row: ProductListItem, field: string) => {
     const value = getEditValue(row.id, field, (row as any)[field])
-    const params: any = { id: row.id }
+    const params: any = {}
 
     if (field === 'productName') {
       params.productName = value
@@ -125,7 +125,7 @@
     }
 
     try {
-      await fetchUpdateProduct(params)
+      await fetchUpdateProduct(row.id, params)
       ElMessage.success('修改成功')
       setPopoverVisible(row.id, field, false)
       getData()
@@ -140,7 +140,7 @@
 
   const handleStatusChange = async (row: ProductListItem, newStatus: number) => {
     try {
-      await fetchUpdateProduct({ id: row.id, status: newStatus })
+      await fetchUpdateProduct(row.id, { status: newStatus })
       ElMessage.success(newStatus === 1 ? '商品已上架' : '商品已下架')
       getData()
     } catch {
@@ -161,7 +161,7 @@
       ElPopover,
       {
         placement: 'top',
-        width: 200,
+        width: 240,
         trigger: 'click',
         visible: editPopoverVisible.value[row.id]?.[field] ?? false,
         'onUpdate:visible': (visible: boolean) => {

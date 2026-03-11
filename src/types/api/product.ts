@@ -73,16 +73,13 @@ export interface ProductAddParams {
   categoryId: number
   price: number
   stock: number
-  coverImage: string
+  coverImage?: string
   sliderImages?: string
   description?: string
-  farmerId?: number
-  shopId?: number
 }
 
 /** 商品更新参数 */
 export interface ProductUpdateParams {
-  id: number
   productName?: string
   categoryId?: number
   price?: number
@@ -90,8 +87,6 @@ export interface ProductUpdateParams {
   coverImage?: string
   sliderImages?: string
   description?: string
-  farmerId?: number
-  shopId?: number
   status?: number
 }
 
