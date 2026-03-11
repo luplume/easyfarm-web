@@ -68,7 +68,7 @@ export function fetchDeleteProduct(id: number) {
 
 export function fetchGetProductDataList(params: Api.Product.ProductDataSearchParams) {
   return request.get<Api.Product.ProductDataList>({
-    url: '/api/product-data/page',
+    url: '/api/product-data',
     params
   })
 }
@@ -81,21 +81,21 @@ export function fetchGetProductDataById(id: number) {
 
 export function fetchAddProductData(params: Api.Product.ProductDataAddParams) {
   return request.post({
-    url: '/api/product-data/add',
+    url: '/api/product-data',
     params
   })
 }
 
-export function fetchUpdateProductData(params: Api.Product.ProductDataUpdateParams) {
+export function fetchUpdateProductData(id: number, params: Api.Product.ProductDataUpdateParams) {
   return request.put({
-    url: '/api/product-data/update',
+    url: `/api/product-data/${id}`,
     params
   })
 }
 
 export function fetchDeleteProductData(id: number) {
   return request.del({
-    url: `/api/product-data/delete/${id}`
+    url: `/api/product-data/${id}`
   })
 }
 

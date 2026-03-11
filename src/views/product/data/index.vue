@@ -58,7 +58,9 @@
   type ProductDataItem = Api.Product.ProductDataItem
 
   const searchForm = ref({
-    productId: undefined as number | undefined
+    productId: undefined as number | undefined,
+    statDateStart: undefined as string | undefined,
+    statDateEnd: undefined as string | undefined
   })
 
   const showSearchBar = ref(false)

@@ -23,6 +23,18 @@
         />
       </ElSelect>
     </template>
+    <template #statDateRange>
+      <ElDatePicker
+        v-model="statDateRange"
+        type="daterange"
+        range-separator="至"
+        start-placeholder="开始日期"
+        end-placeholder="结束日期"
+        value-format="YYYY-MM-DD"
+        style="width: 100%"
+        @change="handleDateRangeChange"
+      />
+    </template>
   </ArtSearchBar>
 </template>
 
@@ -46,6 +58,7 @@
 
   const searchBarRef = ref()
   const productList = ref<ProductListItem[]>([])
+  const statDateRange = ref<[string, string] | null>(null)
 
   const formData = computed({
     get: () => props.modelValue,
@@ -56,7 +69,7 @@
 
   const loadProductList = async () => {
     try {
-      const result = await fetchGetProductList({ current: 1, size: 1000 })
+      const result = await fetchGetProductList({ current: 1, size: 100 })
       productList.value = result.records || []
     } catch (error) {
       console.error('加载商品列表失败:', error)
@@ -73,10 +86,28 @@
       label: '商品',
       key: 'productId',
       type: 'slot'
+    },
+    {
+      label: '统计日期',
+      key: 'statDateRange',
+      type: 'slot'
     }
   ])
 
+  const handleDateRangeChange = (val: [string, string] | null) => {
+    if (val && val.length === 2) {
+      formData.value.statDateStart = val[0]
+      formData.value.statDateEnd = val[1]
+    } else {
+      formData.value.statDateStart = undefined
+      formData.value.statDateEnd = undefined
+    }
+  }
+
   const handleReset = () => {
+    statDateRange.value = null
+    formData.value.statDateStart = undefined
+    formData.value.statDateEnd = undefined
     emit('reset')
   }
 

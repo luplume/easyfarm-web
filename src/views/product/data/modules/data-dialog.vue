@@ -101,7 +101,7 @@
 
   const loadProductList = async () => {
     try {
-      const result = await fetchGetProductList({ current: 1, size: 1000 })
+      const result = await fetchGetProductList({ current: 1, size: 100 })
       productList.value = result.records || []
     } catch (error) {
       console.error('加载商品列表失败:', error)
@@ -158,15 +158,23 @@
     try {
       await formRef.value.validate()
 
-      const submitData = {
-        ...form
-      }
-
       if (props.dialogType === 'add') {
-        await fetchAddProductData(submitData as any)
+        const addParams: Api.Product.ProductDataAddParams = {
+          statDate: form.statDate,
+          productId: form.productId!,
+          salesVolume: form.salesVolume,
+          pageViews: form.pageViews
+        }
+        await fetchAddProductData(addParams)
         ElMessage.success('新增成功')
       } else {
-        await fetchUpdateProductData(submitData as any)
+        const updateParams: Api.Product.ProductDataUpdateParams = {
+          statDate: form.statDate,
+          productId: form.productId,
+          salesVolume: form.salesVolume,
+          pageViews: form.pageViews
+        }
+        await fetchUpdateProductData(form.id, updateParams)
         ElMessage.success('修改成功')
       }
 

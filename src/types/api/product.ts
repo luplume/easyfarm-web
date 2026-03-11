@@ -104,18 +104,26 @@ export interface ProductDataItem {
 export type ProductDataList = PaginatedResponse<ProductDataItem>
 
 /** 商品数据搜索参数 */
-export type ProductDataSearchParams = Partial<
-  Pick<ProductDataItem, 'id' | 'productId'> & CommonSearchParams
->
+export interface ProductDataSearchParams {
+  current: number
+  size: number
+  productId?: number
+  statDateStart?: string
+  statDateEnd?: string
+}
 
 /** 商品数据新增参数 */
-export type ProductDataAddParams = Pick<
-  ProductDataItem,
-  'statDate' | 'productId' | 'salesVolume' | 'pageViews'
->
+export interface ProductDataAddParams {
+  statDate: string
+  productId: number
+  salesVolume?: number
+  pageViews?: number
+}
 
 /** 商品数据更新参数 */
-export type ProductDataUpdateParams = Pick<
-  ProductDataItem,
-  'id' | 'statDate' | 'productId' | 'salesVolume' | 'pageViews'
->
+export interface ProductDataUpdateParams {
+  statDate?: string
+  productId?: number
+  salesVolume?: number
+  pageViews?: number
+}
