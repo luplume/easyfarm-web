@@ -93,7 +93,7 @@ export interface RoleListItem {
   roleName: string
   roleCode: string
   description: string
-  status: boolean
+  status: number
   createdTime: string
 }
 
@@ -106,7 +106,18 @@ export type RoleSearchParams = Partial<
 >
 
 /** 角色新增参数 */
-export type RoleAddParams = Pick<RoleListItem, 'roleName' | 'roleCode' | 'description' | 'status'>
+export interface RoleAddParams {
+  roleName: string
+  roleCode: string
+  description?: string
+  status?: number
+}
 
 /** 角色更新参数 */
-export type RoleUpdateParams = RoleListItem
+export interface RoleUpdateParams {
+  id?: number
+  roleName?: string
+  roleCode?: string
+  description?: string
+  status?: number
+}

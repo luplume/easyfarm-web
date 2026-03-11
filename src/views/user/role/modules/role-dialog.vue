@@ -156,7 +156,7 @@
         await fetchAddRole(form as any)
         ElMessage.success('新增成功')
       } else {
-        await fetchUpdateRole(form as any)
+        await fetchUpdateRole(form.id, form as any)
         ElMessage.success('修改成功')
       }
 

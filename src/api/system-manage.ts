@@ -36,28 +36,34 @@ export function fetchDeleteUser(id: number) {
 
 export function fetchGetRoleList(params: Api.SystemManage.RoleSearchParams) {
   return request.get<Api.SystemManage.RoleList>({
-    url: '/api/role/page',
+    url: '/api/roles',
     params
+  })
+}
+
+export function fetchGetRoleAll() {
+  return request.get<Api.SystemManage.RoleListItem[]>({
+    url: '/api/roles/list'
   })
 }
 
 export function fetchAddRole(params: Api.SystemManage.RoleAddParams) {
   return request.post({
-    url: '/api/role/add',
+    url: '/api/roles',
     params
   })
 }
 
-export function fetchUpdateRole(params: Api.SystemManage.RoleUpdateParams) {
+export function fetchUpdateRole(id: number, params: Api.SystemManage.RoleUpdateParams) {
   return request.put({
-    url: '/api/role/update',
+    url: `/api/roles/${id}`,
     params
   })
 }
 
 export function fetchDeleteRole(id: number) {
   return request.del({
-    url: `/api/role/delete/${id}`
+    url: `/api/roles/${id}`
   })
 }
 
