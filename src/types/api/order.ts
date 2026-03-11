@@ -42,7 +42,7 @@ export type OrderSearchParams = Partial<
   Pick<OrderListItem, 'orderNo' | 'consumerId' | 'status'> & CommonSearchParams
 >
 
-export interface OrderAddParams {
+export interface OrderCreateParams {
   orderNo?: string
   consumerId: number
   addressId: number
@@ -51,7 +51,6 @@ export interface OrderAddParams {
 }
 
 export interface OrderUpdateParams {
-  id: number
   orderNo?: string
   consumerId?: number
   addressId?: number
