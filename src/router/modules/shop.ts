@@ -29,6 +29,16 @@ export const shopRoutes: AppRouteRecord = {
         keepAlive: true,
         roles: ['FARMER']
       }
+    },
+    {
+      path: 'data',
+      name: 'ShopData',
+      component: '/shop/data',
+      meta: {
+        title: 'menus.shop.data',
+        keepAlive: true,
+        roles: ['SUPER', 'ADMIN']
+      }
     }
   ]
 }

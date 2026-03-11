@@ -59,3 +59,36 @@ export interface ShopStats {
   monthlyOrders: number
   avgRating: number
 }
+
+export interface ShopDataItem {
+  id: number
+  statDate: string
+  shopId: number
+  shopName: string
+  orderCount: number
+  salesAmount: number
+}
+
+export type ShopDataList = PaginatedResponse<ShopDataItem>
+
+export interface ShopDataSearchParams {
+  current: number
+  size: number
+  shopId?: number
+  statDateStart?: string
+  statDateEnd?: string
+}
+
+export interface ShopDataCreateParams {
+  statDate: string
+  shopId: number
+  orderCount?: number
+  salesAmount?: number
+}
+
+export interface ShopDataUpdateParams {
+  statDate?: string
+  shopId?: number
+  orderCount?: number
+  salesAmount?: number
+}
