@@ -146,7 +146,7 @@
         await fetchAddCategory(submitData as any)
         ElMessage.success('新增成功')
       } else {
-        await fetchUpdateCategory(submitData as any)
+        await fetchUpdateCategory(form.id, submitData as any)
         ElMessage.success('修改成功')
       }
 
