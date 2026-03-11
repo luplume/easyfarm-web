@@ -96,7 +96,7 @@
 
   const props = defineProps<{
     modelValue: boolean
-    shopData?: Api.Shop.ShopListItem
+    shopData?: Api.Shop.ShopInfo
   }>()
 
   const emit = defineEmits<{

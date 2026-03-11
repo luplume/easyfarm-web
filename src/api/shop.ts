@@ -1,41 +1,41 @@
 import request from '@/utils/http'
 
-export function fetchGetShopList(params: Api.Shop.ShopSearchParams) {
-  return request.get<Api.Shop.ShopList>({
-    url: '/api/shop/page',
+export function fetchShopPage(params: Api.Shop.ShopQueryParams) {
+  return request.get<Api.Common.PaginatedResponse<Api.Shop.ShopInfo>>({
+    url: '/api/shops',
     params
   })
 }
 
-export function fetchGetShopById(id: number) {
-  return request.get<Api.Shop.ShopListItem>({
-    url: `/api/shop/${id}`
+export function fetchShopById(id: number) {
+  return request.get<Api.Shop.ShopInfo>({
+    url: `/api/shops/${id}`
   })
 }
 
-export function fetchGetMyShop() {
-  return request.get<Api.Shop.ShopListItem>({
-    url: '/api/shop/my-shop'
+export function fetchCurrentShop() {
+  return request.get<Api.Shop.ShopInfo>({
+    url: '/api/shops/current'
   })
 }
 
-export function fetchAddShop(params: Api.Shop.ShopAddParams) {
-  return request.post({
-    url: '/api/shop/add',
+export function fetchCreateShop(params: Api.Shop.ShopCreateParams) {
+  return request.post<void>({
+    url: '/api/shops',
     params
   })
 }
 
-export function fetchUpdateShop(params: Api.Shop.ShopUpdateParams) {
-  return request.put({
-    url: '/api/shop/update',
+export function fetchUpdateShop(id: number, params: Api.Shop.ShopUpdateParams) {
+  return request.put<void>({
+    url: `/api/shops/${id}`,
     params
   })
 }
 
 export function fetchDeleteShop(id: number) {
-  return request.del({
-    url: `/api/shop/delete/${id}`
+  return request.del<void>({
+    url: `/api/shops/${id}`
   })
 }
 

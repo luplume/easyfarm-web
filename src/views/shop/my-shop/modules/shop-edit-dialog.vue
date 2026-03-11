@@ -111,7 +111,7 @@
 
   interface Props {
     modelValue: boolean
-    shopData: Api.Shop.ShopListItem
+    shopData: Api.Shop.ShopInfo
   }
 
   const props = defineProps<Props>()
@@ -220,8 +220,7 @@
           const city = form.region[1] ? codeToText[form.region[1]] || '' : ''
           const district = form.region[2] ? codeToText[form.region[2]] || '' : ''
 
-          await fetchUpdateShop({
-            id: form.id,
+          await fetchUpdateShop(form.id, {
             shopName: form.shopName,
             avatar: avatarUrl,
             description: form.description,

@@ -168,7 +168,7 @@
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
-  import { fetchGetMyShop } from '@/api/shop'
+  import { fetchCurrentShop } from '@/api/shop'
   import ShopEditDialog from './modules/shop-edit-dialog.vue'
 
   defineOptions({ name: 'MyShop' })
@@ -177,7 +177,7 @@
 
   const defaultAvatar = 'https://picsum.photos/seed/shop/200/200'
 
-  const shopInfo = ref<Api.Shop.ShopListItem>({
+  const shopInfo = ref<Api.Shop.ShopInfo>({
     id: 0,
     shopName: '',
     avatar: '',
@@ -291,7 +291,7 @@
 
   const loadShopInfo = async () => {
     try {
-      const data = await fetchGetMyShop()
+      const data = await fetchCurrentShop()
       shopInfo.value = data
     } catch (error) {
       console.error('获取店铺信息失败:', error)

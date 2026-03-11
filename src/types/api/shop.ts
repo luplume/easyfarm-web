@@ -1,6 +1,11 @@
 import type { CommonSearchParams, PaginatedResponse } from './common'
 
-export interface ShopListItem {
+export enum ShopStatus {
+  RESTING = 0,
+  OPEN = 1
+}
+
+export interface ShopInfo {
   id: number
   shopName: string
   avatar: string
@@ -12,44 +17,38 @@ export interface ShopListItem {
   city: string
   district: string
   detailAddress: string
-  status: number
+  status: ShopStatus
   openTime: string
   createdTime: string
   updatedTime: string
 }
 
-export type ShopList = PaginatedResponse<ShopListItem>
+export type ShopList = PaginatedResponse<ShopInfo>
 
-export type ShopSearchParams = Partial<
-  Pick<ShopListItem, 'id' | 'shopName' | 'status'> & { farmerName: string } & CommonSearchParams
+export type ShopQueryParams = Partial<
+  Pick<ShopInfo, 'id' | 'shopName' | 'status'> & { farmerName: string } & CommonSearchParams
 >
 
-export interface ShopAddParams {
+export interface ShopCreateParams {
+  farmerId: number
   shopName: string
   avatar?: string
   description?: string
-  farmerId: number
-  phone?: string
-  email?: string
-  province?: string
-  city?: string
-  district?: string
-  detailAddress?: string
-  openTime?: string
+  province: string
+  city: string
+  district: string
+  detailAddress: string
 }
 
 export interface ShopUpdateParams {
-  id: number
   shopName?: string
   avatar?: string
   description?: string
-  phone?: string
-  email?: string
   province?: string
   city?: string
   district?: string
   detailAddress?: string
-  openTime?: string
+  status?: ShopStatus
 }
 
 export interface ShopStats {

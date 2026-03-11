@@ -38,14 +38,14 @@
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
-  import { fetchGetShopList } from '@/api/shop'
+  import { fetchShopPage } from '@/api/shop'
   import ShopSearch from './modules/shop-search.vue'
   import ShopDetailDialog from './modules/shop-detail-dialog.vue'
   import { ElTag, ElImage } from 'element-plus'
 
   defineOptions({ name: 'ShopList' })
 
-  type ShopListItem = Api.Shop.ShopListItem
+  type ShopInfo = Api.Shop.ShopInfo
 
   const searchForm = ref({
     shopName: undefined,
@@ -56,7 +56,7 @@
   const showSearchBar = ref(false)
 
   const dialogVisible = ref(false)
-  const currentShopData = ref<ShopListItem | undefined>(undefined)
+  const currentShopData = ref<ShopInfo | undefined>(undefined)
 
   const {
     columns,
@@ -72,7 +72,7 @@
     refreshData
   } = useTable({
     core: {
-      apiFn: fetchGetShopList,
+      apiFn: fetchShopPage,
       apiParams: {
         current: 1,
         size: 10
@@ -156,7 +156,7 @@
     }
   })
 
-  const showDetailDialog = (row?: ShopListItem) => {
+  const showDetailDialog = (row?: ShopInfo) => {
     currentShopData.value = row
     dialogVisible.value = true
   }
