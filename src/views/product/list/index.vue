@@ -266,19 +266,9 @@
                       )
                     : null
                 ]),
-                h('div', { class: 'flex items-center gap-1 font-medium text-gray-900' }, [
-                  h('span', { class: 'text-gray-500' }, '编码:'),
-                  h('span', row.productCode),
-                  isFarmer.value
-                    ? createEditPopover(
-                        row,
-                        'productCode',
-                        h(ArtSvgIcon, {
-                          icon: 'ri:edit-line',
-                          class: 'edit-icon cursor-pointer text-gray-400 hover:text-gray-600'
-                        })
-                      )
-                    : null
+                h('div', { class: 'flex items-center gap-1 text-gray-500' }, [
+                  h('span', '编码:'),
+                  h('span', row.productCode)
                 ])
               ])
             ])
