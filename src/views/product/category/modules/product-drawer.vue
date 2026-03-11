@@ -1,7 +1,7 @@
 <template>
   <ElDrawer
     v-model="visible"
-    :title="dialogType === 'add' ? '新增分类' : '编辑分类'"
+    :title="drawerTitle"
     size="450px"
     :close-on-click-modal="true"
     @close="handleClose"
@@ -41,7 +41,7 @@
 
   interface Props {
     modelValue: boolean
-    dialogType: 'add' | 'edit'
+    dialogType: 'add' | 'edit' | 'addChild'
     categoryData?: CategoryListItem
   }
 
@@ -64,6 +64,19 @@
   const visible = computed({
     get: () => props.modelValue,
     set: (value) => emit('update:modelValue', value)
+  })
+
+  const drawerTitle = computed(() => {
+    switch (props.dialogType) {
+      case 'add':
+        return '新增分类'
+      case 'addChild':
+        return '新增子分类'
+      case 'edit':
+        return '编辑分类'
+      default:
+        return '分类'
+    }
   })
 
   const rules = reactive<FormRules>({
@@ -116,6 +129,13 @@
         parentId: props.categoryData.parentId || undefined,
         sort: props.categoryData.sort
       })
+    } else if (props.dialogType === 'addChild' && props.categoryData) {
+      Object.assign(form, {
+        id: 0,
+        categoryName: '',
+        parentId: props.categoryData.id,
+        sort: 0
+      })
     } else {
       Object.assign(form, {
         id: 0,
@@ -142,7 +162,7 @@
         parentId: form.parentId ?? 0
       }
 
-      if (props.dialogType === 'add') {
+      if (props.dialogType === 'add' || props.dialogType === 'addChild') {
         await fetchAddCategory(submitData as any)
         ElMessage.success('新增成功')
       } else {

@@ -56,9 +56,10 @@
 </template>
 
 <script setup lang="ts">
-  import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
+  import { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetCategoryList, fetchDeleteCategory, fetchGetCategoryTree } from '@/api/product'
+  import ArtButtonMore from '@/components/core/forms/art-button-more/index.vue'
   import CategorySearch from './modules/category-search.vue'
   import ProductDrawer from './modules/product-drawer.vue'
   import { ElMessageBox } from 'element-plus'
@@ -131,17 +132,30 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 120,
+          width: 80,
           fixed: 'right',
           formatter: (row) =>
             h('div', [
-              h(ArtButtonTable, {
-                type: 'edit',
-                onClick: () => showDialog('edit', row)
-              }),
-              h(ArtButtonTable, {
-                type: 'delete',
-                onClick: () => deleteCategory(row)
+              h(ArtButtonMore, {
+                list: [
+                  {
+                    key: 'addChild',
+                    label: '新增子分类',
+                    icon: 'ri:add-line'
+                  },
+                  {
+                    key: 'edit',
+                    label: '编辑分类',
+                    icon: 'ri:edit-2-line'
+                  },
+                  {
+                    key: 'delete',
+                    label: '删除分类',
+                    icon: 'ri:delete-bin-4-line',
+                    color: '#f56c6c'
+                  }
+                ],
+                onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)
               })
             ])
         }
@@ -251,13 +265,28 @@
     })
   }
 
-  const dialogType = ref<'add' | 'edit'>('add')
+  const dialogType = ref<'add' | 'edit' | 'addChild'>('add')
 
   /** 打开新增/编辑分类抽屉 */
-  const showDialog = (type: 'add' | 'edit', row?: CategoryListItem) => {
-    dialogVisible.value = true
+  const showDialog = (type: 'add' | 'edit' | 'addChild', row?: CategoryListItem) => {
     dialogType.value = type
     currentCategoryData.value = row
+    dialogVisible.value = true
+  }
+
+  /** 更多按钮点击处理 */
+  const buttonMoreClick = (item: ButtonMoreItem, row: CategoryListItem) => {
+    switch (item.key) {
+      case 'addChild':
+        showDialog('addChild', row)
+        break
+      case 'edit':
+        showDialog('edit', row)
+        break
+      case 'delete':
+        deleteCategory(row)
+        break
+    }
   }
 
   /** 展开搜索结果的所有父节点 */
