@@ -13,6 +13,7 @@ import * as ShopTypes from './shop'
 import * as FarmerTypes from './farmer'
 import * as ConsumerTypes from './consumer'
 import * as ContentOperationTypes from './content-operation'
+import * as CartTypes from './cart'
 
 declare global {
   namespace Api {
@@ -25,6 +26,7 @@ declare global {
     export import Farmer = FarmerTypes
     export import Consumer = ConsumerTypes
     export import ContentOperation = ContentOperationTypes
+    export import Cart = CartTypes
   }
 }
 
