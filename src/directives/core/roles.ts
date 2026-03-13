@@ -13,20 +13,20 @@
  *
  * ## 使用示例
  *
- * ```vue
- * <template>
- *   <!-- 单个角色 - 只有超级管理员可见 -->
- *   <el-button v-roles="'R_SUPER'">超级管理员功能</el-button>
- *
- *   <!-- 多个角色 - 超级管理员或普通管理员可见 -->
- *   <el-button v-roles="['R_SUPER', 'R_ADMIN']">管理员功能</el-button>
- *
- *   <!-- 应用到任意元素 -->
- *   <div v-roles="['R_SUPER', 'R_ADMIN', 'R_USER']">
- *     所有登录用户可见的内容
- *   </div>
- * </template>
- * ```
+ * * ```vue
+ * * <template>
+ * *   <!-- 单个角色 - 只有超级管理员可见 -->
+ * *   <el-button v-roles="'SUPER'">超级管理员功能</el-button>
+ * *
+ * *   <!-- 多个角色 - 超级管理员或普通管理员可见 -->
+ * *   <el-button v-roles="['SUPER', 'ADMIN']">管理员功能</el-button>
+ * *
+ * *   <!-- 应用到任意元素 -->
+ * *   <div v-roles="['SUPER', 'ADMIN', 'FARMER', 'CONSUMER']">
+ * *     所有登录用户可见的内容
+ * *   </div>
+ * * </template>
+ * * ```
  *
  * ## 权限逻辑
  *

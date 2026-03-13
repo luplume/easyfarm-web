@@ -159,7 +159,9 @@
     "roles": {
       "super": "超级管理员",
       "admin": "管理员",
-      "user": "普通用户"
+      "user": "普通用户",
+      "farmer": "农户",
+      "consumer": "消费者"
     },
     "placeholder": {
       "username": "请输入账号",

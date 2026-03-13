@@ -145,21 +145,28 @@
       label: t('login.roles.super'),
       username: 'Super',
       password: '123456',
-      roles: ['R_SUPER']
+      roles: ['SUPER']
     },
     {
       key: 'admin',
       label: t('login.roles.admin'),
       username: 'admin1',
       password: '123456',
-      roles: ['R_ADMIN']
+      roles: ['ADMIN']
     },
     {
-      key: 'user',
-      label: t('login.roles.user'),
-      username: 'User',
+      key: 'farmer',
+      label: t('login.roles.farmer'),
+      username: 'zhangsan',
       password: '123456',
-      roles: ['R_USER']
+      roles: ['FARMER']
+    },
+    {
+      key: 'consumer',
+      label: t('login.roles.consumer'),
+      username: 'test2',
+      password: '123456',
+      roles: ['CONSUMER']
     }
   ])
 
