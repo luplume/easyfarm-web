@@ -7,26 +7,28 @@
 import * as CommonTypes from './common'
 import * as AuthTypes from './auth'
 import * as SystemManageTypes from './system-manage'
+import * as AdminTypes from './admin'
+import * as FarmerTypes from './farmer'
+import * as ConsumerTypes from './consumer'
 import * as ProductTypes from './product'
 import * as OrderTypes from './order'
 import * as ShopTypes from './shop'
-import * as FarmerTypes from './farmer'
-import * as ConsumerTypes from './consumer'
-import * as ContentOperationTypes from './content-operation'
 import * as CartTypes from './cart'
+import * as ContentOperationTypes from './content-operation'
 
 declare global {
   namespace Api {
     export import Common = CommonTypes
     export import Auth = AuthTypes
     export import SystemManage = SystemManageTypes
+    export import Admin = AdminTypes
+    export import Farmer = FarmerTypes
+    export import Consumer = ConsumerTypes
     export import Product = ProductTypes
     export import Order = OrderTypes
     export import Shop = ShopTypes
-    export import Farmer = FarmerTypes
-    export import Consumer = ConsumerTypes
-    export import ContentOperation = ContentOperationTypes
     export import Cart = CartTypes
+    export import ContentOperation = ContentOperationTypes
   }
 }
 
