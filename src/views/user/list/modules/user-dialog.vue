@@ -60,7 +60,8 @@
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
   import { ElMessage } from 'element-plus'
-  import { fetchAddUser, fetchGetRoleList, fetchUpdateUser } from '@/api/system-manage'
+  import { fetchAddUser, fetchUpdateUser } from '@/api/user'
+  import { fetchGetRoleList } from '@/api/system-manage'
   import { ROLE_ID } from '@utils/constants'
 
   interface Props {
