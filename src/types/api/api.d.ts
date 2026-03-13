@@ -14,6 +14,7 @@ import * as ProductTypes from './product'
 import * as OrderTypes from './order'
 import * as ShopTypes from './shop'
 import * as CartTypes from './cart'
+import * as AddressTypes from './address'
 import * as ContentOperationTypes from './content-operation'
 
 declare global {
@@ -28,6 +29,7 @@ declare global {
     export import Order = OrderTypes
     export import Shop = ShopTypes
     export import Cart = CartTypes
+    export import Address = AddressTypes
     export import ContentOperation = ContentOperationTypes
   }
 }
