@@ -1,5 +1,10 @@
 <template>
-  <el-drawer v-model="visible" title="农户认证申请" size="500" @close="handleClose">
+  <el-drawer
+    v-model="visible"
+    :title="isEdit ? '修改认证申请' : '农户认证申请'"
+    size="500"
+    @close="handleClose"
+  >
     <el-form ref="formRef" :model="form" :rules="rules" label-width="auto">
       <el-form-item label="真实姓名" prop="realName">
         <el-input
@@ -78,7 +83,7 @@
     </el-form>
     <template #footer>
       <el-button @click="handleClose">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="handleSubmit">提交认证</el-button>
+      <el-button type="primary" :loading="loading" @click="handleSubmit">确定</el-button>
     </template>
   </el-drawer>
 </template>
@@ -88,10 +93,17 @@
   import { Plus } from '@element-plus/icons-vue'
   import { fetchFarmerAuth } from '@/api/farmer'
   import { fetchUploadImage, fetchDeleteFile } from '@/api/upload'
-  import { UPLOAD_LIMITS, UPLOAD_PATHS, regionData, codeToText } from '@/utils/constants'
+  import {
+    UPLOAD_LIMITS,
+    UPLOAD_PATHS,
+    regionData,
+    codeToText,
+    findRegionCodeByName
+  } from '@/utils/constants'
 
   interface Props {
     modelValue: boolean
+    farmerInfo?: Api.Farmer.FarmerInfo | null
   }
 
   interface Emits {
@@ -107,10 +119,13 @@
     set: (val) => emit('update:modelValue', val)
   })
 
+  const isEdit = computed(() => !!props.farmerInfo)
+
   const formRef = ref<FormInstance>()
   const loading = ref(false)
   const previewUrl = ref('')
   const pendingFile = ref<File | null>(null)
+  const originalImageUrl = ref('')
 
   const form = reactive({
     realName: '',
@@ -144,6 +159,29 @@
     certificationImage: [{ required: true, message: '请上传认证图片', trigger: 'change' }]
   })
 
+  const initForm = () => {
+    if (props.farmerInfo) {
+      form.realName = props.farmerInfo.realName || ''
+      form.idCard = props.farmerInfo.idCard || ''
+      form.detailAddress = props.farmerInfo.detailAddress || ''
+      form.certificationImage = props.farmerInfo.certificationImage || ''
+      previewUrl.value = props.farmerInfo.certificationImage || ''
+      originalImageUrl.value = props.farmerInfo.certificationImage || ''
+
+      form.region = findRegionCodeByName(
+        props.farmerInfo.province,
+        props.farmerInfo.city,
+        props.farmerInfo.district
+      )
+    }
+  }
+
+  watch(visible, (val) => {
+    if (val) {
+      initForm()
+    }
+  })
+
   const handleFileChange = (uploadFile: UploadFile) => {
     const file = uploadFile.raw
     if (!file) return
@@ -172,7 +210,12 @@
     formRef.value?.resetFields()
     pendingFile.value = null
     previewUrl.value = ''
+    originalImageUrl.value = ''
     form.region = []
+    form.realName = ''
+    form.idCard = ''
+    form.detailAddress = ''
+    form.certificationImage = ''
     visible.value = false
   }
 
@@ -182,7 +225,7 @@
     await formRef.value.validate(async (valid) => {
       if (!valid) return
 
-      if (!pendingFile.value) {
+      if (!pendingFile.value && !originalImageUrl.value) {
         ElMessage.error('请上传认证图片')
         return
       }
@@ -190,11 +233,13 @@
       loading.value = true
       let uploadedImageUrl = ''
       try {
-        const uploadResult = await fetchUploadImage({
-          file: pendingFile.value,
-          directory: UPLOAD_PATHS.FARMER_AUTH
-        })
-        uploadedImageUrl = uploadResult.url
+        if (pendingFile.value) {
+          const uploadResult = await fetchUploadImage({
+            file: pendingFile.value,
+            directory: UPLOAD_PATHS.FARMER_AUTH
+          })
+          uploadedImageUrl = uploadResult.url
+        }
 
         const province = form.region[0] ? codeToText[form.region[0]] || '' : ''
         const city = form.region[1] ? codeToText[form.region[1]] || '' : ''
@@ -207,15 +252,27 @@
           city,
           district,
           detailAddress: form.detailAddress,
-          certificationImage: uploadedImageUrl
+          certificationImage: uploadedImageUrl || originalImageUrl.value
         })
 
-        ElMessage.success('认证申请提交成功，请等待审核')
+        if (
+          uploadedImageUrl &&
+          originalImageUrl.value &&
+          uploadedImageUrl !== originalImageUrl.value
+        ) {
+          try {
+            await fetchDeleteFile({ fileUrl: originalImageUrl.value })
+          } catch (deleteError) {
+            console.error('删除原图片失败:', deleteError)
+          }
+        }
+
+        ElMessage.success(isEdit.value ? '修改成功' : '提交成功')
         emit('success')
         handleClose()
       } catch (error) {
         console.error('提交认证失败:', error)
-        if (uploadedImageUrl) {
+        if (uploadedImageUrl && !originalImageUrl.value) {
           try {
             await fetchDeleteFile({ fileUrl: uploadedImageUrl })
           } catch (deleteError) {

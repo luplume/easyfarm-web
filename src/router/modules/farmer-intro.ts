@@ -7,7 +7,8 @@ export const farmerIntroRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.farmer.intro',
     icon: 'ri:plant-line',
-    roles: ['SUPER', 'ADMIN', 'CONSUMER', 'FARMER'],
+    roles: ['CONSUMER'],
+    excludeRoles: ['FARMER'],
     keepAlive: true
   }
 }

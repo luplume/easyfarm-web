@@ -67,6 +67,13 @@ export class MenuProcessor {
   private filterMenuByRoles(menu: AppRouteRecord[], roles: string[]): AppRouteRecord[] {
     return menu.reduce((acc: AppRouteRecord[], item) => {
       const itemRoles = item.meta?.roles
+      const excludeRoles = item.meta?.excludeRoles
+
+      const hasExcludeRole = excludeRoles && excludeRoles.some((role) => roles?.includes(role))
+      if (hasExcludeRole) {
+        return acc
+      }
+
       const hasPermission = !itemRoles || itemRoles.some((role) => roles?.includes(role))
 
       if (hasPermission) {
