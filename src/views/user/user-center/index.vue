@@ -1,346 +1,379 @@
-<!-- 个人中心页面 -->
 <template>
-  <div class="w-full h-full p-0 bg-transparent border-none shadow-none">
-    <div class="relative flex-b mt-2.5 max-md:block max-md:mt-1">
-      <div class="w-112 mr-5 max-md:w-full max-md:mr-0">
-        <div class="art-card-sm relative p-9 pb-6 overflow-hidden text-center">
-          <img class="absolute top-0 left-0 w-full h-50 object-cover" src="../../../assets/images/user/bg.webp" />
-          <img
-            class="relative z-10 w-20 h-20 mt-30 mx-auto object-cover border-2 border-white rounded-full"
-            :src="userInfo.avatar"
-          />
-          <h2 class="mt-5 text-xl font-normal">{{ userInfo.username }}</h2>
-          <p class="mt-5 text-sm">专注于用户体验跟视觉设计</p>
-
-          <div class="w-75 mx-auto mt-7.5 text-left">
-            <div class="mt-2.5">
-              <ArtSvgIcon icon="ri:mail-line" class="text-g-700" />
-              <span class="ml-2 text-sm">{{ userInfo.email }}</span>
-            </div>
-            <div class="mt-2.5">
-              <ArtSvgIcon icon="ri:user-3-line" class="text-g-700" />
-              <span class="ml-2 text-sm">交互专家</span>
-            </div>
-            <div class="mt-2.5">
-              <ArtSvgIcon icon="ri:map-pin-line" class="text-g-700" />
-              <span class="ml-2 text-sm">广东省深圳市</span>
-            </div>
-            <div class="mt-2.5">
-              <ArtSvgIcon icon="ri:dribbble-fill" class="text-g-700" />
-              <span class="ml-2 text-sm">字节跳动－某某平台部－UED</span>
-            </div>
+  <div class="user-center-page art-full-height">
+    <ElCard class="profile-card" shadow="never">
+      <div class="profile-header">
+        <div class="avatar-section" @click="handleAvatarClick">
+          <ElImage class="avatar" :src="avatarUrl" fit="cover" />
+          <div class="avatar-overlay">
+            <ArtSvgIcon icon="ri:camera-line" class="camera-icon" />
+            <span>更换头像</span>
           </div>
-
-          <div class="mt-10">
-            <h3 class="text-sm font-medium">标签</h3>
-            <div class="flex flex-wrap justify-center mt-3.5">
-              <div
-                v-for="item in lableList"
-                :key="item"
-                class="py-1 px-1.5 mr-2.5 mb-2.5 text-xs border border-g-300 rounded"
+        </div>
+        <div class="user-info">
+          <div class="info-item">
+            <ArtSvgIcon icon="ri:user-line" class="info-icon" />
+            <span class="username-text">{{ userInfo.username }}</span>
+            <div class="roles">
+              <ElTag
+                v-for="role in userInfo.roles"
+                :key="role"
+                type="info"
+                effect="light"
+                class="role-tag"
               >
-                {{ item }}
-              </div>
+                {{ getRoleName(role) }}
+              </ElTag>
             </div>
+            <ElLink type="primary" class="edit-link" @click="showPasswordDrawer = true">
+              修改密码
+            </ElLink>
+          </div>
+          <div class="info-item">
+            <ArtSvgIcon icon="ri:mail-line" class="info-icon" />
+            <span>{{ userInfo.email || '-' }}</span>
+            <ElLink type="primary" class="edit-link" @click="showEmailDrawer = true"> 修改 </ElLink>
+          </div>
+          <div class="info-item">
+            <ArtSvgIcon icon="ri:phone-line" class="info-icon" />
+            <span>{{ userInfo.phone || '-' }}</span>
+            <ElLink type="primary" class="edit-link" @click="showPhoneDrawer = true"> 修改 </ElLink>
           </div>
         </div>
       </div>
-      <div class="flex-1 overflow-hidden max-md:w-full max-md:mt-3.5">
-        <div class="art-card-sm">
-          <h1 class="p-4 text-xl font-normal border-b border-g-300">基本设置</h1>
 
-          <ElForm
-            :model="form"
-            class="box-border p-5 [&>.el-row_.el-form-item]:w-[calc(50%-10px)] [&>.el-row_.el-input]:w-full [&>.el-row_.el-select]:w-full"
-            ref="ruleFormRef"
-            :rules="rules"
-            label-width="86px"
-            label-position="top"
-          >
-            <ElRow>
-              <ElFormItem label="姓名" prop="realName">
-                <ElInput v-model="form.realName" :disabled="!isEdit" />
-              </ElFormItem>
-              <ElFormItem label="性别" prop="sex" class="ml-5">
-                <ElSelect v-model="form.sex" placeholder="Select" :disabled="!isEdit">
-                  <ElOption
-                    v-for="item in options"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
-                </ElSelect>
-              </ElFormItem>
-            </ElRow>
+      <ElDivider v-if="isFarmer && farmerInfo" class="farmer-divider" />
 
-            <ElRow>
-              <ElFormItem label="昵称" prop="nikeName">
-                <ElInput v-model="form.nikeName" :disabled="!isEdit" />
-              </ElFormItem>
-              <ElFormItem label="邮箱" prop="email" class="ml-5">
-                <ElInput v-model="form.email" :disabled="!isEdit" />
-              </ElFormItem>
-            </ElRow>
-
-            <ElRow>
-              <ElFormItem label="手机" prop="mobile">
-                <ElInput v-model="form.phone" :disabled="!isEdit" />
-              </ElFormItem>
-              <ElFormItem label="地址" prop="address" class="ml-5">
-                <ElInput v-model="form.address" :disabled="!isEdit" />
-              </ElFormItem>
-            </ElRow>
-
-            <ElFormItem label="个人介绍" prop="des" class="h-32">
-              <ElInput type="textarea" :rows="4" v-model="form.des" :disabled="!isEdit" />
-            </ElFormItem>
-
-            <div class="flex-c justify-end [&_.el-button]:!w-27.5">
-              <ElButton type="primary" class="w-22.5" v-ripple @click="edit">
-                {{ isEdit ? '保存' : '编辑' }}
-              </ElButton>
-            </div>
-          </ElForm>
+      <div v-if="isFarmer && farmerInfo" class="farmer-info">
+        <div class="section-title">
+          <span>农户信息</span>
         </div>
-
-        <div class="art-card-sm my-5">
-          <h1 class="p-4 text-xl font-normal border-b border-g-300">更改密码</h1>
-
-          <ElForm
-            :model="pwdForm"
-            class="box-border p-5"
-            label-width="86px"
-            label-position="top"
-            ref="pwdFormRef"
-            :rules="pwdRules"
-          >
-            <ElFormItem label="当前密码" prop="password">
-              <ElInput
-                v-model="pwdForm.oldPassword"
-                type="password"
-                :disabled="!isEditPwd"
-                show-password
-              />
-            </ElFormItem>
-
-            <ElFormItem label="新密码" prop="newPassword">
-              <ElInput
-                v-model="pwdForm.newPassword"
-                type="password"
-                :disabled="!isEditPwd"
-                show-password
-              />
-            </ElFormItem>
-
-            <ElFormItem label="确认新密码" prop="confirmPassword">
-              <ElInput
-                v-model="pwdForm.confirmPassword"
-                type="password"
-                :disabled="!isEditPwd"
-                show-password
-              />
-            </ElFormItem>
-
-            <div class="flex-c justify-end [&_.el-button]:!w-27.5">
-              <ElButton type="primary" class="w-22.5" v-ripple @click="editPwd">
-                {{ isEditPwd ? '保存' : '编辑' }}
-              </ElButton>
-            </div>
-          </ElForm>
+        <div class="info-item">
+          <ArtSvgIcon icon="ri:user-line" class="info-icon" />
+          <span class="info-label">真实姓名：</span>
+          <span>{{ farmerInfo.realName || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <ArtSvgIcon icon="ri:id-card-line" class="info-icon" />
+          <span class="info-label">身份证号：</span>
+          <span>{{ maskIdCard(farmerInfo.idCard) }}</span>
+        </div>
+        <div class="info-item">
+          <ArtSvgIcon icon="ri:map-pin-line" class="info-icon" />
+          <span class="info-label">详细地址：</span>
+          <span>{{ formatFullAddress(farmerInfo) }}</span>
+        </div>
+        <div class="info-item">
+          <ArtSvgIcon icon="ri:shield-check-line" class="info-icon" />
+          <span class="info-label">认证状态：</span>
+          <ElTag :type="getFarmerStatusType(farmerInfo.status)" size="small">
+            {{ getFarmerStatusText(farmerInfo.status) }}
+          </ElTag>
+        </div>
+        <div class="info-item">
+          <ArtSvgIcon icon="ri:time-line" class="info-icon" />
+          <span class="info-label">认证时间：</span>
+          <span>{{ farmerInfo.authTime || '-' }}</span>
         </div>
       </div>
-    </div>
+    </ElCard>
+
+    <PasswordDrawer v-model:visible="showPasswordDrawer" @success="handlePasswordSuccess" />
+
+    <EmailDrawer
+      v-model:visible="showEmailDrawer"
+      :email="userInfo.email || ''"
+      @success="handleEmailSuccess"
+    />
+
+    <PhoneDrawer
+      v-model:visible="showPhoneDrawer"
+      :phone="userInfo.phone || ''"
+      @success="handlePhoneSuccess"
+    />
+
+    <AvatarDrawer
+      v-model:visible="showAvatarDrawer"
+      :current-avatar="userInfo.avatar"
+      @success="handleAvatarSuccess"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
   import { useUserStore } from '@/store/modules/user'
-  import type { FormInstance, FormRules } from 'element-plus'
-  import { fetchChangePassword, fetchUpdateCurrentUser } from '@/api/system-manage'
+  import { fetchCurrentFarmer } from '@/api/farmer'
+  import { FarmerStatus } from '@/types/api/farmer'
+  import { ROLE_CODE } from '@/utils/constants/role'
+  import { getAvatarUrl, DEFAULT_AVATAR } from '@/utils/avatar'
+  import PasswordDrawer from './modules/password-drawer.vue'
+  import EmailDrawer from './modules/email-drawer.vue'
+  import PhoneDrawer from './modules/phone-drawer.vue'
+  import AvatarDrawer from './modules/avatar-drawer.vue'
 
   defineOptions({ name: 'UserCenter' })
 
   const userStore = useUserStore()
-  const userInfo = computed(() => userStore.getUserInfo)
+  const { getUserInfo: userInfo } = storeToRefs(userStore)
 
-  const isEdit = ref(false)
-  const isEditPwd = ref(false)
-  const date = ref('')
-  const ruleFormRef = ref<FormInstance>()
-  const pwdFormRef = ref<FormInstance>()
+  const showPasswordDrawer = ref(false)
+  const showEmailDrawer = ref(false)
+  const showPhoneDrawer = ref(false)
+  const showAvatarDrawer = ref(false)
+  const farmerInfo = ref<Api.Farmer.FarmerInfo | null>(null)
 
-  /**
-   * 用户信息表单
-   */
-  const form = reactive({
-    realName: '',
-    nikeName: '',
-    email: '',
-    phone: '',
-    address: '',
-    sex: '1',
-    des: ''
-  })
+  const avatarUrl = computed(() => getAvatarUrl(userInfo.value.avatar))
 
-  /**
-   * 密码修改表单
-   */
-  const pwdForm = reactive({
-    oldPassword: '',
-    newPassword: '',
-    confirmPassword: ''
-  })
+  const isFarmer = computed(() => userInfo.value.roles?.includes(ROLE_CODE.FARMER) ?? false)
 
-  /**
-   * 表单验证规则
-   */
-  const rules = reactive<FormRules>({
-    realName: [
-      { required: true, message: '请输入姓名', trigger: 'blur' },
-      { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
-    ],
-    nikeName: [
-      { required: true, message: '请输入昵称', trigger: 'blur' },
-      { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
-    ],
-    email: [{ required: true, message: '请输入邮箱', trigger: 'blur' }],
-    phone: [{ required: true, message: '请输入手机号码', trigger: 'blur' }],
-    address: [{ required: true, message: '请输入地址', trigger: 'blur' }],
-    sex: [{ required: true, message: '请选择性别', trigger: 'blur' }]
-  })
+  const ROLE_NAMES: Record<string, string> = {
+    SUPER: '超级管理员',
+    ADMIN: '管理员',
+    CONSUMER: '消费者',
+    FARMER: '农户'
+  }
 
-  /**
-   * 密码验证规则
-   */
-  const pwdRules = reactive<FormRules>({
-    oldPassword: [{ required: true, message: '请输入当前密码', trigger: 'blur' }],
-    newPassword: [
-      { required: true, message: '请输入新密码', trigger: 'blur' },
-      { min: 6, max: 20, message: '长度在 6 到 20 个字符', trigger: 'blur' }
-    ],
-    confirmPassword: [
-      { required: true, message: '请确认新密码', trigger: 'blur' },
-      {
-        validator: (rule, value, callback) => {
-          if (value !== pwdForm.newPassword) {
-            callback(new Error('两次输入的密码不一致'))
-          } else {
-            callback()
-          }
-        },
-        trigger: 'blur'
-      }
-    ]
-  })
+  const FARMER_STATUS_TEXT: Record<number, string> = {
+    [FarmerStatus.PENDING]: '未认证',
+    [FarmerStatus.AUDITING]: '待审核',
+    [FarmerStatus.APPROVED]: '已认证',
+    [FarmerStatus.FAILED]: '认证失败',
+    [FarmerStatus.DISABLED]: '已禁用'
+  }
 
-  /**
-   * 性别选项
-   */
-  const options = [
-    { value: '1', label: '男' },
-    { value: '2', label: '女' }
-  ]
+  const FARMER_STATUS_TYPE: Record<number, 'info' | 'warning' | 'success' | 'danger'> = {
+    [FarmerStatus.PENDING]: 'info',
+    [FarmerStatus.AUDITING]: 'warning',
+    [FarmerStatus.APPROVED]: 'success',
+    [FarmerStatus.FAILED]: 'danger',
+    [FarmerStatus.DISABLED]: 'danger'
+  }
 
-  /**
-   * 用户标签列表
-   */
-  const lableList: Array<string> = ['专注设计', '很有想法', '辣~', '大长腿', '川妹子', '海纳百川']
+  const getRoleName = (role: string): string => {
+    return ROLE_NAMES[role] || role
+  }
+
+  const getFarmerStatusText = (status: FarmerStatus): string => {
+    return FARMER_STATUS_TEXT[status] || '未知'
+  }
+
+  const getFarmerStatusType = (status: FarmerStatus): 'info' | 'warning' | 'success' | 'danger' => {
+    return FARMER_STATUS_TYPE[status] || 'info'
+  }
+
+  const maskIdCard = (idCard: string): string => {
+    if (!idCard || idCard.length < 8) return idCard || '-'
+    return idCard.substring(0, 4) + '****' + idCard.substring(idCard.length - 4)
+  }
+
+  const formatFullAddress = (farmer: Api.Farmer.FarmerInfo): string => {
+    const parts = [farmer.province, farmer.city, farmer.district, farmer.detailAddress].filter(
+      Boolean
+    )
+    return parts.join(' ') || '-'
+  }
+
+  const loadFarmerInfo = async () => {
+    if (!isFarmer.value) return
+    try {
+      const data = await fetchCurrentFarmer()
+      farmerInfo.value = data
+    } catch (error) {
+      console.error('获取农户信息失败:', error)
+    }
+  }
 
   onMounted(() => {
-    getDate()
-    syncUserInfo()
+    loadFarmerInfo()
   })
 
-  /**
-   * 根据当前时间获取问候语
-   */
-  const getDate = () => {
-    const h = new Date().getHours()
-
-    if (h >= 6 && h < 9) date.value = '早上好'
-    else if (h >= 9 && h < 11) date.value = '上午好'
-    else if (h >= 11 && h < 13) date.value = '中午好'
-    else if (h >= 13 && h < 18) date.value = '下午好'
-    else if (h >= 18 && h < 24) date.value = '晚上好'
-    else date.value = '很晚了，早点睡'
+  const handleAvatarClick = (): void => {
+    showAvatarDrawer.value = true
   }
 
-  /**
-   * 同步用户信息到表单
-   */
-  const syncUserInfo = () => {
-    if (userInfo.value) {
-      form.realName = userInfo.value.username || ''
-      form.nikeName = userInfo.value.username || ''
-      form.email = userInfo.value.email || ''
-      form.phone = userInfo.value.phone || ''
-      form.address = userInfo.value.address || ''
-    }
+  const handleAvatarSuccess = async (): Promise<void> => {
+    showAvatarDrawer.value = false
+    await userStore.getUserInfoAction()
   }
 
-  /**
-   * 切换用户信息编辑状态
-   */
-  const edit = async () => {
-    if (isEdit.value) {
-      // 保存用户信息
-      if (!ruleFormRef.value) return
-
-      await ruleFormRef.value.validate(async (valid) => {
-        if (valid) {
-          try {
-            // 只传递后端能够处理的字段
-            const updateData = {
-              username: form.realName,
-              email: form.email,
-              phone: form.phone
-            }
-            await fetchUpdateCurrentUser(updateData)
-            // 更新用户信息到store
-            await userStore.getUserInfoAction()
-            // 重新同步用户信息到表单
-            syncUserInfo()
-            isEdit.value = false
-          } catch (error) {
-            console.error('修改用户信息失败:', error)
-          }
-        }
-      })
-    } else {
-      // 进入编辑状态
-      isEdit.value = true
-    }
+  const handlePasswordSuccess = (): void => {
+    showPasswordDrawer.value = false
   }
 
-  /**
-   * 切换密码编辑状态
-   */
-  const editPwd = async () => {
-    if (isEditPwd.value) {
-      // 保存密码修改
-      if (!pwdFormRef.value) return
+  const handleEmailSuccess = async (): Promise<void> => {
+    showEmailDrawer.value = false
+    await userStore.getUserInfoAction()
+  }
 
-      await pwdFormRef.value.validate(async (valid) => {
-        if (valid) {
-          try {
-            await fetchChangePassword({
-              oldPassword: pwdForm.oldPassword,
-              newPassword: pwdForm.newPassword
-            })
-
-            // 重置表单
-            isEditPwd.value = false
-            pwdForm.oldPassword = ''
-            pwdForm.newPassword = ''
-            pwdForm.confirmPassword = ''
-          } catch (error) {
-            console.error('修改密码失败:', error)
-          }
-        }
-      })
-    } else {
-      // 进入编辑状态
-      isEditPwd.value = true
-    }
+  const handlePhoneSuccess = async (): Promise<void> => {
+    showPhoneDrawer.value = false
+    await userStore.getUserInfoAction()
   }
 </script>
+
+<style lang="scss" scoped>
+  .user-center-page {
+    .profile-card {
+      .profile-header {
+        display: flex;
+        align-items: center;
+        padding: 30px 20px;
+
+        .avatar-section {
+          position: relative;
+          width: 120px;
+          height: 120px;
+          margin-right: 40px;
+          cursor: pointer;
+          flex-shrink: 0;
+
+          .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--el-color-primary-light-5);
+          }
+
+          .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s;
+            color: #fff;
+
+            .camera-icon {
+              font-size: 24px;
+              margin-bottom: 4px;
+            }
+
+            span {
+              font-size: 12px;
+            }
+          }
+
+          &:hover .avatar-overlay {
+            opacity: 1;
+          }
+        }
+
+        .user-info {
+          flex: 1;
+
+          .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: var(--art-gray-600);
+
+            .info-icon {
+              font-size: 16px;
+              margin-right: 8px;
+              color: var(--art-gray-500);
+            }
+
+            .username-text {
+              font-weight: 600;
+              color: var(--art-gray-800);
+            }
+
+            .roles {
+              display: flex;
+              gap: 4px;
+              margin-left: 4px;
+
+              .role-tag {
+                font-size: 12px;
+              }
+            }
+
+            .edit-link {
+              margin-left: 10px;
+              font-size: 14px;
+            }
+          }
+        }
+      }
+
+      .farmer-divider {
+        margin: 0 20px 20px 180px;
+        width: calc(100% - 200px);
+      }
+
+      .farmer-info {
+        padding: 0 20px 20px 180px;
+
+        .section-title {
+          margin-bottom: 16px;
+          font-size: 15px;
+          font-weight: 600;
+          color: var(--el-text-color-primary);
+        }
+
+        .info-item {
+          display: flex;
+          align-items: center;
+          margin-bottom: 10px;
+          font-size: 14px;
+          color: var(--art-gray-600);
+
+          .info-icon {
+            font-size: 16px;
+            margin-right: 8px;
+            color: var(--art-gray-500);
+          }
+
+          .info-label {
+            color: var(--art-gray-500);
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .user-center-page {
+      .profile-card {
+        .profile-header {
+          flex-direction: column;
+          text-align: center;
+
+          .avatar-section {
+            margin-right: 0;
+            margin-bottom: 24px;
+          }
+
+          .user-info {
+            .info-item {
+              justify-content: center;
+            }
+          }
+        }
+
+        .farmer-divider {
+          margin: 0 20px 20px;
+        }
+
+        .farmer-info {
+          padding: 0 20px 20px;
+
+          .section-title {
+            text-align: center;
+          }
+
+          .info-item {
+            justify-content: center;
+          }
+        }
+      }
+    }
+  }
+</style>
