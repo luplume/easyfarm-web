@@ -1,6 +1,25 @@
 <template>
   <div class="w-full h-full p-0 bg-transparent border-none shadow-none">
-    <div class="relative flex-b mt-2.5 max-md:block max-md:mt-1">
+    <div
+      v-if="!hasShop"
+      class="flex items-center justify-center"
+      style="height: calc(100vh - 200px)"
+    >
+      <div class="text-center">
+        <div class="mb-6">
+          <ArtSvgIcon icon="ri:store-2-line" class="text-8xl text-gray-300 dark:text-gray-600" />
+        </div>
+        <h2 class="text-xl font-medium text-gray-600 dark:text-gray-400 mb-2">您还没有开设店铺</h2>
+        <p class="text-sm text-gray-400 dark:text-gray-500 mb-6"
+          >开设店铺后即可发布商品、管理订单</p
+        >
+        <ElButton type="primary" size="large" v-ripple @click="openCreateDrawer">
+          立即开设店铺
+        </ElButton>
+      </div>
+    </div>
+
+    <div v-else class="relative flex-b max-md:block">
       <div class="w-100 mr-5 max-md:w-full max-md:mr-0">
         <div class="art-card-sm relative p-6 overflow-hidden">
           <div class="flex items-center mb-6">
@@ -12,9 +31,16 @@
             <div class="ml-4 flex-1">
               <h2 class="text-xl font-medium">{{ shopInfo.shopName || '我的店铺' }}</h2>
               <div class="flex items-center mt-2">
-                <ElTag :type="shopInfo.status === 1 ? 'success' : 'info'" size="small">
-                  {{ shopInfo.status === 1 ? '营业中' : '休息中' }}
-                </ElTag>
+                <ElSwitch
+                  v-model="shopInfo.status"
+                  :active-value="1"
+                  :inactive-value="0"
+                  active-text="营业中"
+                  inactive-text="休息中"
+                  inline-prompt
+                  :loading="statusLoading"
+                  @change="handleStatusChange"
+                />
               </div>
             </div>
           </div>
@@ -43,10 +69,7 @@
           </div>
 
           <div class="flex justify-center">
-            <ElButton type="primary" v-ripple @click="openEditDialog">
-              <ArtSvgIcon icon="ri:edit-line" class="mr-1" />
-              编辑店铺信息
-            </ElButton>
+            <ElButton type="primary" v-ripple @click="openEditDrawer"> 编辑店铺信息</ElButton>
           </div>
         </div>
 
@@ -161,15 +184,17 @@
       </div>
     </div>
 
-    <ShopEditDialog v-model="editDialogVisible" :shop-data="shopInfo" @success="refreshShopInfo" />
+    <ShopEditDrawer v-model="editDrawerVisible" :shop-data="shopInfo" @success="refreshShopInfo" />
+    <ShopCreateDrawer v-model="createDrawerVisible" @success="refreshShopInfo" />
   </div>
 </template>
 
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
-  import { fetchCurrentShop } from '@/api/shop'
-  import ShopEditDialog from './modules/shop-edit-dialog.vue'
+  import { fetchCurrentShop, fetchToggleShopStatus } from '@/api/shop'
+  import ShopEditDrawer from './modules/shop-edit-drawer.vue'
+  import ShopCreateDrawer from './modules/shop-create-drawer.vue'
 
   defineOptions({ name: 'MyShop' })
 
@@ -194,6 +219,8 @@
     createdTime: '',
     updatedTime: ''
   })
+
+  const hasShop = computed(() => shopInfo.value.id > 0)
 
   const fullAddress = computed(() => {
     const { province, city, district, detailAddress } = shopInfo.value
@@ -234,7 +261,9 @@
 
   const hotProducts = ref<any[]>([])
   const recentOrders = ref<any[]>([])
-  const editDialogVisible = ref(false)
+  const editDrawerVisible = ref(false)
+  const createDrawerVisible = ref(false)
+  const statusLoading = ref(false)
 
   const quickActions = [
     {
@@ -292,18 +321,40 @@
   const loadShopInfo = async () => {
     try {
       const data = await fetchCurrentShop()
-      shopInfo.value = data
+      if (data) {
+        shopInfo.value = data
+      } else {
+        shopInfo.value.id = 0
+      }
     } catch (error) {
       console.error('获取店铺信息失败:', error)
+      shopInfo.value.id = 0
     }
   }
 
-  const openEditDialog = () => {
-    editDialogVisible.value = true
+  const openEditDrawer = () => {
+    editDrawerVisible.value = true
+  }
+
+  const openCreateDrawer = () => {
+    createDrawerVisible.value = true
   }
 
   const refreshShopInfo = () => {
     loadShopInfo()
+  }
+
+  const handleStatusChange = async (status: number) => {
+    statusLoading.value = true
+    try {
+      await fetchToggleShopStatus(status)
+      ElMessage.success(status === 1 ? '店铺营业' : '店铺休息')
+    } catch (error) {
+      shopInfo.value.status = status === 1 ? 0 : 1
+      console.error('更新店铺状态失败:', error)
+    } finally {
+      statusLoading.value = false
+    }
   }
 
   const handleQuickAction = (action: string) => {

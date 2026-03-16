@@ -30,7 +30,6 @@ export type ShopQueryParams = Partial<
 >
 
 export interface ShopCreateParams {
-  farmerId: number
   shopName: string
   avatar?: string
   description?: string

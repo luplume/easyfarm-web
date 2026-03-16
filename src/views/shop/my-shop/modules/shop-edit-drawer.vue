@@ -229,7 +229,7 @@
             district,
             detailAddress: form.detailAddress
           })
-          ElMessage.success('店铺信息更新成功')
+          ElMessage.success('修改成功')
           emit('success')
           handleClose()
         } catch (error) {

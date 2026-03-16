@@ -39,6 +39,12 @@ export function fetchDeleteShop(id: number) {
   })
 }
 
+export function fetchToggleShopStatus(status: number) {
+  return request.put<void>({
+    url: `/api/shops/status?status=${status}`
+  })
+}
+
 export function fetchGetShopStats(shopId: number) {
   return request.get<Api.Shop.ShopStats>({
     url: `/api/shop/stats/${shopId}`
