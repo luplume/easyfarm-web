@@ -24,6 +24,13 @@
 </template>
 
 <script setup lang="ts">
+  import { ref, computed, onMounted } from 'vue'
+  import { useUserStore } from '@/store/modules/user'
+  import { ROLE_CODE } from '@/utils/constants/role'
+  import ArtCountTo from '@/components/core/text-effect/art-count-to/index.vue'
+  import ArtSvgIcon from '@/components/core/base/art-svg-icon/index.vue'
+  import { fetchAdminStats, fetchFarmerStats } from '@/api/dashboard'
+
   interface CardDataItem {
     des: string
     icon: string
@@ -33,42 +40,59 @@
     change: string
   }
 
-  /**
-   * 卡片统计数据列表
-   * 展示总访问次数、在线访客数、点击量和新用户等核心数据指标
-   */
-  const dataList = reactive<CardDataItem[]>([
-    {
-      des: '总访问次数',
-      icon: 'ri:pie-chart-line',
-      startVal: 0,
-      duration: 1000,
-      num: 9120,
-      change: '+20%'
-    },
-    {
-      des: '在线访客数',
-      icon: 'ri:group-line',
-      startVal: 0,
-      duration: 1000,
-      num: 182,
-      change: '+10%'
-    },
-    {
-      des: '点击量',
-      icon: 'ri:fire-line',
-      startVal: 0,
-      duration: 1000,
-      num: 9520,
-      change: '-12%'
-    },
-    {
-      des: '新用户',
-      icon: 'ri:progress-2-line',
-      startVal: 0,
-      duration: 1000,
-      num: 156,
-      change: '+30%'
-    }
+  const userStore = useUserStore()
+
+  const isFarmer = computed(() => {
+    const roles = userStore.info.roles || []
+    return roles.includes(ROLE_CODE.FARMER)
+  })
+
+  const adminCardData = ref<CardDataItem[]>([
+    { des: '平台交易额', icon: 'ri:wallet-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
+    { des: '本月订单', icon: 'ri:shopping-cart-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
+    { des: '活跃农户数', icon: 'ri:user-3-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
+    { des: '待审核农户', icon: 'ri:file-text-line', startVal: 0, duration: 1000, num: 0, change: '+0' }
   ])
+
+  const farmerCardData = ref<CardDataItem[]>([
+    { des: '本月销售额', icon: 'ri:money-cny-circle-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
+    { des: '本月订单', icon: 'ri:file-list-3-line', startVal: 0, duration: 1000, num: 0, change: '+0' },
+    { des: '待发货订单', icon: 'ri:truck-line', startVal: 0, duration: 1000, num: 0, change: '+0' },
+    { des: '在售商品', icon: 'ri:shopping-bag-line', startVal: 0, duration: 1000, num: 0, change: '+0' }
+  ])
+
+  const dataList = computed(() => (isFarmer.value ? farmerCardData.value : adminCardData.value))
+
+  const toNumber = (val: number | string | undefined): number => {
+    if (val === undefined || val === null) return 0
+    return typeof val === 'string' ? parseFloat(val) : Number(val)
+  }
+
+  const fetchData = async () => {
+    try {
+      if (isFarmer.value) {
+        const stats = await fetchFarmerStats()
+        farmerCardData.value = [
+          { des: '本月销售额', icon: 'ri:money-cny-circle-line', startVal: 0, duration: 1000, num: toNumber(stats.monthSales), change: '+23%' },
+          { des: '本月订单', icon: 'ri:file-list-3-line', startVal: 0, duration: 1000, num: toNumber(stats.monthOrders), change: '+3' },
+          { des: '待发货订单', icon: 'ri:truck-line', startVal: 0, duration: 1000, num: toNumber(stats.pendingOrders), change: '+2' },
+          { des: '在售商品', icon: 'ri:shopping-bag-line', startVal: 0, duration: 1000, num: toNumber(stats.onSaleProducts), change: '+2' }
+        ]
+      } else {
+        const stats = await fetchAdminStats()
+        adminCardData.value = [
+          { des: '平台交易额', icon: 'ri:wallet-line', startVal: 0, duration: 1000, num: toNumber(stats.totalTransactionAmount), change: '+15%' },
+          { des: '本月订单', icon: 'ri:shopping-cart-line', startVal: 0, duration: 1000, num: toNumber(stats.monthOrders), change: '+12%' },
+          { des: '活跃农户数', icon: 'ri:user-3-line', startVal: 0, duration: 1000, num: toNumber(stats.activeFarmers), change: '+8%' },
+          { des: '待审核农户', icon: 'ri:file-text-line', startVal: 0, duration: 1000, num: toNumber(stats.pendingFarmers), change: '+5' }
+        ]
+      }
+    } catch (error) {
+      console.error('获取统计数据失败:', error)
+    }
+  }
+
+  onMounted(() => {
+    fetchData()
+  })
 </script>

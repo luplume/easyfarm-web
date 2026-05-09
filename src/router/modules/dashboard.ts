@@ -7,7 +7,7 @@ export const dashboardRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.dashboard.title',
     icon: 'ri:pie-chart-line',
-    roles: ['SUPER', 'ADMIN']
+    roles: ['SUPER', 'ADMIN', 'FARMER']
   },
   children: [
     {

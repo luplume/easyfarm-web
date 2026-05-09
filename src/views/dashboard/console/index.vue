@@ -1,41 +1,50 @@
-<!-- 工作台页面 -->
 <template>
   <div>
     <CardList></CardList>
 
     <ElRow :gutter="20">
       <ElCol :sm="24" :md="12" :lg="10">
-        <ActiveUser />
+        <CategorySales v-if="isAdmin" />
+        <ProductSales v-else />
       </ElCol>
       <ElCol :sm="24" :md="12" :lg="14">
         <SalesOverview />
       </ElCol>
     </ElRow>
 
-    <ElRow :gutter="20">
-      <ElCol :sm="24" :md="24" :lg="12">
-        <NewUser />
+    <!-- <ElRow :gutter="20" v-if="!isAdmin">
+      <ElCol :sm="24" :md="12" :lg="12">
+        <PendingOrders />
       </ElCol>
-      <ElCol :sm="24" :md="12" :lg="6">
-        <Dynamic />
+      <ElCol :sm="24" :md="12" :lg="12">
+        <StockWarning />
       </ElCol>
-      <ElCol :sm="24" :md="12" :lg="6">
-        <TodoList />
-      </ElCol>
-    </ElRow>
+    </ElRow> -->
 
-    <AboutProject />
+    <!-- <AboutProject /> -->
   </div>
 </template>
 
 <script setup lang="ts">
+  import { computed } from 'vue'
+  import { useUserStore } from '@/store/modules/user'
+  import { ROLE_CODE } from '@/utils/constants/role'
   import CardList from './modules/card-list.vue'
-  import ActiveUser from './modules/active-user.vue'
   import SalesOverview from './modules/sales-overview.vue'
-  import NewUser from './modules/new-user.vue'
-  import Dynamic from './modules/dynamic-stats.vue'
-  import TodoList from './modules/todo-list.vue'
-  import AboutProject from './modules/about-project.vue'
+  import CategorySales from './modules/category-sales.vue'
+  import ProductSales from './modules/product-sales.vue'
+  // import PendingFarmers from './modules/pending-farmers.vue'
+  // import PendingOrders from './modules/pending-orders.vue'
+  // import SystemActivity from './modules/system-activity.vue'
+  // import StockWarning from './modules/stock-warning.vue'
+  // import AboutProject from './modules/about-project.vue'
+
+  const userStore = useUserStore()
+
+  const isAdmin = computed(() => {
+    const roles = userStore.info.roles || []
+    return roles.includes(ROLE_CODE.SUPER_ADMIN) || roles.includes(ROLE_CODE.ADMIN)
+  })
 
   defineOptions({ name: 'Console' })
 </script>
