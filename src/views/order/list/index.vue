@@ -71,6 +71,10 @@
 
   const userStore = useUserStore()
   const isFarmer = computed(() => userStore.info?.roles?.includes(ROLE_CODE.FARMER) ?? false)
+  const isAdmin = computed(() => 
+    (userStore.info?.roles?.includes(ROLE_CODE.SUPER_ADMIN) ?? false) || 
+    (userStore.info?.roles?.includes(ROLE_CODE.ADMIN) ?? false)
+  )
 
   const searchForm = ref<{
     orderNo?: string
@@ -209,6 +213,12 @@
     ])
   }
 
+  const getQueryRole = () => {
+    if (isAdmin.value) return undefined
+    if (isFarmer.value) return 'farmer'
+    return undefined
+  }
+
   const {
     columns,
     columnChecks,
@@ -226,7 +236,8 @@
       apiFn: fetchGetOrderList,
       apiParams: {
         current: 1,
-        size: 10
+        size: 10,
+        queryRole: getQueryRole()
       },
       columnsFactory: () => [
         {
@@ -530,7 +541,7 @@
 
   /** 搜索处理 */
   const handleSearch = (params: Record<string, any>) => {
-    Object.assign(searchParams, params)
+    Object.assign(searchParams, params, { queryRole: getQueryRole() })
     getData()
   }
 </script>

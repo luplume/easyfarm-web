@@ -192,7 +192,7 @@
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
-  import { fetchCurrentShop, fetchToggleShopStatus, fetchCurrentShopStats } from '@/api/shop'
+  import { fetchCurrentShop, fetchToggleShopStatus, fetchCurrentShopStats, fetchHotProducts, fetchRecentOrders } from '@/api/shop'
   import ShopEditDrawer from './modules/shop-edit-drawer.vue'
   import ShopCreateDrawer from './modules/shop-create-drawer.vue'
 
@@ -259,8 +259,8 @@
     }
   ])
 
-  const hotProducts = ref<any[]>([])
-  const recentOrders = ref<any[]>([])
+  const hotProducts = ref<Api.Shop.HotProduct[]>([])
+  const recentOrders = ref<Api.Shop.RecentOrder[]>([])
   const editDrawerVisible = ref(false)
   const createDrawerVisible = ref(false)
   const statusLoading = ref(false)
@@ -346,6 +346,24 @@
     }
   }
 
+  const loadHotProducts = async () => {
+    try {
+      const data = await fetchHotProducts(5)
+      hotProducts.value = data || []
+    } catch (error) {
+      console.error('获取热销商品失败:', error)
+    }
+  }
+
+  const loadRecentOrders = async () => {
+    try {
+      const data = await fetchRecentOrders(5)
+      recentOrders.value = data || []
+    } catch (error) {
+      console.error('获取最近订单失败:', error)
+    }
+  }
+
   const openEditDrawer = () => {
     editDrawerVisible.value = true
   }
@@ -358,6 +376,8 @@
     loadShopInfo()
     if (hasShop.value) {
       loadShopStats()
+      loadHotProducts()
+      loadRecentOrders()
     }
   }
 
@@ -404,6 +424,8 @@
     await loadShopInfo()
     if (hasShop.value) {
       loadShopStats()
+      loadHotProducts()
+      loadRecentOrders()
     }
   })
 </script>

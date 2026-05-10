@@ -83,3 +83,17 @@ export function fetchDeleteShopData(id: number) {
     url: `/api/shop-data/${id}`
   })
 }
+
+export function fetchHotProducts(limit?: number) {
+  return request.get<Api.Shop.HotProduct[]>({
+    url: '/api/shops/current/hot-products',
+    params: limit ? { limit } : undefined
+  })
+}
+
+export function fetchRecentOrders(limit?: number) {
+  return request.get<Api.Shop.RecentOrder[]>({
+    url: '/api/shops/current/recent-orders',
+    params: limit ? { limit } : undefined
+  })
+}

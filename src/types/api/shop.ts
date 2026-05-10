@@ -90,3 +90,23 @@ export interface ShopDataUpdateParams {
   orderCount?: number
   salesAmount?: number
 }
+
+export interface HotProduct {
+  id: number
+  productName: string
+  coverImage: string
+  price: number
+  stock: number
+  status: number
+  salesCount: number
+}
+
+export interface RecentOrder {
+  id: number
+  orderNo: string
+  consumerId: number
+  consumerNickname: string
+  totalAmount: number
+  status: number
+  createdTime: string
+}
