@@ -6,6 +6,7 @@ import { farmerIntroRoutes } from './farmer-intro'
 import { shopRoutes } from './shop'
 import { productRoutes } from './product'
 import { orderRoutes } from './order'
+import { traceRoutes } from './trace'
 // import { contentRoutes } from './content'
 // import { statisticsRoutes } from './statistics'
 import { permissionRoutes } from './permission'
@@ -20,6 +21,7 @@ export const routeModules: AppRouteRecord[] = [
   shopRoutes,
   productRoutes,
   orderRoutes,
+  traceRoutes,
   // contentRoutes,
   // statisticsRoutes,
   permissionRoutes

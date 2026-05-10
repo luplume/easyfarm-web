@@ -306,6 +306,13 @@
       "userActivity": "用户活跃度统计",
       "productSales": "商品销量统计",
       "stopSales": "店铺销售统计"
+    },
+    "trace": {
+      "title": "溯源管理",
+      "list": "溯源列表",
+      "add": "溯源录入",
+      "detail": "溯源详情",
+      "audit": "溯源审核"
     }
   },
   "table": {

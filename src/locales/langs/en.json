@@ -306,6 +306,13 @@
       "userActivity": "User Activity Statistics",
       "productSales": "Product Sales Statistics",
       "stopSales": "Stop Sales Statistics"
+    },
+    "trace": {
+      "title": "Traceability Management",
+      "list": "Traceability List",
+      "add": "Add Traceability",
+      "detail": "Traceability Detail",
+      "audit": "Traceability Audit"
     }
   },
   "table": {
