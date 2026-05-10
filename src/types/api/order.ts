@@ -39,7 +39,7 @@ export interface OrderListItem {
 export type OrderList = PaginatedResponse<OrderListItem>
 
 export type OrderSearchParams = Partial<
-  Pick<OrderListItem, 'orderNo' | 'consumerId' | 'status'> & CommonSearchParams & { queryRole?: string }
+  Pick<OrderListItem, 'orderNo' | 'consumerId' | 'status'> & CommonSearchParams & { currentRole?: string }
 >
 
 export interface OrderCreateParams {

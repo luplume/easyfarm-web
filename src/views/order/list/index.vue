@@ -213,9 +213,9 @@
     ])
   }
 
-  const getQueryRole = () => {
-    if (isAdmin.value) return undefined
-    if (isFarmer.value) return 'farmer'
+  const getCurrentRole = () => {
+    if (isAdmin.value) return ROLE_CODE.ADMIN
+    if (isFarmer.value) return ROLE_CODE.FARMER
     return undefined
   }
 
@@ -237,7 +237,7 @@
       apiParams: {
         current: 1,
         size: 10,
-        queryRole: getQueryRole()
+        currentRole: getCurrentRole()
       },
       columnsFactory: () => [
         {
@@ -541,7 +541,7 @@
 
   /** 搜索处理 */
   const handleSearch = (params: Record<string, any>) => {
-    Object.assign(searchParams, params, { queryRole: getQueryRole() })
+    Object.assign(searchParams, params, { currentRole: getCurrentRole() })
     getData()
   }
 </script>
