@@ -56,7 +56,6 @@ export interface ShopStats {
   totalProducts: number
   monthlySales: number
   monthlyOrders: number
-  avgRating: number
 }
 
 export interface ShopDataItem {

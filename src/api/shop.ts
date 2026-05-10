@@ -45,9 +45,9 @@ export function fetchToggleShopStatus(status: number) {
   })
 }
 
-export function fetchGetShopStats(shopId: number) {
+export function fetchCurrentShopStats() {
   return request.get<Api.Shop.ShopStats>({
-    url: `/api/shop/stats/${shopId}`
+    url: '/api/shops/current/stats'
   })
 }
 

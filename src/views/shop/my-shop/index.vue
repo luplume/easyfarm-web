@@ -192,7 +192,7 @@
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
-  import { fetchCurrentShop, fetchToggleShopStatus } from '@/api/shop'
+  import { fetchCurrentShop, fetchToggleShopStatus, fetchCurrentShopStats } from '@/api/shop'
   import ShopEditDrawer from './modules/shop-edit-drawer.vue'
   import ShopCreateDrawer from './modules/shop-create-drawer.vue'
 
@@ -251,9 +251,9 @@
       bgColor: '#f9f0ff'
     },
     {
-      label: '好评率',
-      value: '100%',
-      icon: 'ri:star-smile-line',
+      label: '本月销售额',
+      value: '¥0',
+      icon: 'ri:line-chart-line',
       color: '#faad14',
       bgColor: '#fffbe6'
     }
@@ -332,6 +332,20 @@
     }
   }
 
+  const loadShopStats = async () => {
+    try {
+      const data = await fetchCurrentShopStats()
+      if (data) {
+        shopStats.value[0].value = `¥${data.totalSales || 0}`
+        shopStats.value[1].value = `${data.totalOrders || 0}`
+        shopStats.value[2].value = `${data.totalProducts || 0}`
+        shopStats.value[3].value = `¥${data.monthlySales || 0}`
+      }
+    } catch (error) {
+      console.error('获取店铺统计数据失败:', error)
+    }
+  }
+
   const openEditDrawer = () => {
     editDrawerVisible.value = true
   }
@@ -342,6 +356,9 @@
 
   const refreshShopInfo = () => {
     loadShopInfo()
+    if (hasShop.value) {
+      loadShopStats()
+    }
   }
 
   const handleStatusChange = async (status: number) => {
@@ -383,8 +400,11 @@
     router.push('/order/list')
   }
 
-  onMounted(() => {
-    loadShopInfo()
+  onMounted(async () => {
+    await loadShopInfo()
+    if (hasShop.value) {
+      loadShopStats()
+    }
   })
 </script>
 
