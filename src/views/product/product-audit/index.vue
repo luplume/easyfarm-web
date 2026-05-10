@@ -46,6 +46,7 @@
   import ProductAuditSearch from './modules/product-audit-search.vue'
   import ProductAuditDialog from './modules/product-audit-dialog.vue'
   import { ElTag, ElImage, ElTooltip } from 'element-plus'
+  import { ROLE_CODE } from '@/utils/constants/role'
 
   defineOptions({ name: 'ProductAudit' })
 
@@ -80,7 +81,8 @@
       apiFn: fetchGetProductList,
       apiParams: {
         current: 1,
-        size: 10
+        size: 10,
+        currentRole: ROLE_CODE.ADMIN
       },
       columnsFactory: () => [
         {

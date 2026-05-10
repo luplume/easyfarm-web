@@ -62,6 +62,19 @@
 
   const userStore = useUserStore()
 
+  const currentRole = computed(() => {
+    const roles = userStore.getUserInfo.roles
+    if (Array.isArray(roles)) {
+      if (roles.includes(ROLE_CODE.SUPER_ADMIN) || roles.includes(ROLE_CODE.ADMIN)) {
+        return ROLE_CODE.ADMIN
+      }
+      if (roles.includes(ROLE_CODE.FARMER)) {
+        return ROLE_CODE.FARMER
+      }
+    }
+    return undefined
+  })
+
   const isFarmer = computed(() => {
     const roles = userStore.getUserInfo.roles
     return Array.isArray(roles) && roles.includes(ROLE_CODE.FARMER)
@@ -230,7 +243,8 @@
       apiFn: fetchGetProductList,
       apiParams: {
         current: 1,
-        size: 10
+        size: 10,
+        currentRole: currentRole.value
       },
       columnsFactory: () => [
         {

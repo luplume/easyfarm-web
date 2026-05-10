@@ -64,7 +64,9 @@ export type ProductSearchParams = Partial<
     ProductListItem,
     'id' | 'productCode' | 'productName' | 'categoryId' | 'farmerId' | 'shopId' | 'status'
   > &
-    CommonSearchParams
+    CommonSearchParams & {
+      currentRole?: string
+    }
 >
 
 /** 商品新增参数 */

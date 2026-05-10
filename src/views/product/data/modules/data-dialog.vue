@@ -53,9 +53,23 @@
     fetchUpdateProductData,
     fetchGetProductList
   } from '@/api/product'
+  import { useUserStore } from '@/store/modules/user'
+  import { ROLE_CODE } from '@/utils/constants/role'
 
   type ProductDataItem = Api.Product.ProductDataItem
   type ProductListItem = Api.Product.ProductListItem
+
+  const userStore = useUserStore()
+
+  const getCurrentRole = () => {
+    const roles = userStore.getUserInfo.roles
+    if (Array.isArray(roles)) {
+      if (roles.includes(ROLE_CODE.FARMER)) {
+        return ROLE_CODE.FARMER
+      }
+    }
+    return undefined
+  }
 
   interface Props {
     modelValue: boolean
@@ -101,7 +115,7 @@
 
   const loadProductList = async () => {
     try {
-      const result = await fetchGetProductList({ current: 1, size: 100 })
+      const result = await fetchGetProductList({ current: 1, size: 100, currentRole: getCurrentRole() })
       productList.value = result.records || []
     } catch (error) {
       console.error('加载商品列表失败:', error)
