@@ -10,15 +10,34 @@
       <el-form-item label="地址">
         <el-input :model-value="fullAddress" disabled />
       </el-form-item>
-      <el-form-item label="认证图片">
+      <el-form-item label="身份证正面">
         <el-image
-          v-if="farmerData.certificationImage"
+          v-if="farmerData.idCardFront"
+          :src="farmerData.idCardFront"
+          :preview-src-list="[farmerData.idCardFront]"
+          fit="contain"
+          style="width: 300px; height: 200px"
+        />
+        <span v-else class="text-gray-400">暂无图片</span>
+      </el-form-item>
+      <el-form-item label="身份证反面">
+        <el-image
+          v-if="farmerData.idCardBack"
+          :src="farmerData.idCardBack"
+          :preview-src-list="[farmerData.idCardBack]"
+          fit="contain"
+          style="width: 300px; height: 200px"
+        />
+        <span v-else class="text-gray-400">暂无图片</span>
+      </el-form-item>
+      <!-- <el-form-item label="认证图片" v-if="farmerData.certificationImage">
+        <el-image
           :src="farmerData.certificationImage"
           :preview-src-list="[farmerData.certificationImage]"
           fit="contain"
           style="width: 200px; height: 150px"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="审核状态">
         <el-radio-group v-model="auditStatus">
           <el-radio :value="2">通过</el-radio>

@@ -38,6 +38,10 @@ export interface FarmerInfo {
   district: string
   /** 详细地址 */
   detailAddress: string
+  /** 身份证正面图片 */
+  idCardFront?: string
+  /** 身份证反面图片 */
+  idCardBack?: string
   /** 认证图片 */
   certificationImage?: string
   /** 状态 */
