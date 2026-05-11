@@ -23,14 +23,10 @@
         <ElDescriptionsItem label="商品编号">{{ productInfo.productCode }}</ElDescriptionsItem>
         <ElDescriptionsItem label="生产批次">{{ formData.batchNo }}</ElDescriptionsItem>
         <ElDescriptionsItem label="商品分类">{{ productInfo.categoryName }}</ElDescriptionsItem>
-        <ElDescriptionsItem label="产地">{{ formData.originInfo.originName }}</ElDescriptionsItem>
-        <ElDescriptionsItem label="种植方式"
-          >{{ formData.plantInfo.plantMethod }}
-        </ElDescriptionsItem>
-        <ElDescriptionsItem label="播种日期">{{ formData.plantInfo.sowDate }}</ElDescriptionsItem>
-        <ElDescriptionsItem label="收获日期"
-          >{{ formData.plantInfo.harvestDate }}
-        </ElDescriptionsItem>
+        <ElDescriptionsItem label="产地">{{ formData.origin.originName }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="种植方式">{{ formData.plant.plantMethod }} </ElDescriptionsItem>
+        <ElDescriptionsItem label="播种日期">{{ formData.plant.sowDate }}</ElDescriptionsItem>
+        <ElDescriptionsItem label="收获日期">{{ formData.plant.harvestDate }} </ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>
 
@@ -122,31 +118,31 @@
   const timelineList = computed(() => {
     const list = []
 
-    if (props.formData.originInfo.originName) {
+    if (props.formData.origin.originName) {
       list.push({
         title: '产地',
-        desc: props.formData.originInfo.originAddress,
-        time: props.formData.plantInfo.sowDate,
+        desc: props.formData.origin.originAddress,
+        time: props.formData.plant.sowDate,
         active: true,
         type: 'origin'
       })
     }
 
-    if (props.formData.plantInfo.sowDate) {
+    if (props.formData.plant.sowDate) {
       list.push({
         title: '播种',
-        desc: props.formData.plantInfo.plantMethod,
-        time: props.formData.plantInfo.sowDate,
+        desc: props.formData.plant.plantMethod,
+        time: props.formData.plant.sowDate,
         active: true,
         type: 'plant'
       })
     }
 
-    if (props.formData.plantInfo.harvestDate) {
+    if (props.formData.plant.harvestDate) {
       list.push({
         title: '收获',
         desc: '机械化收割，自然晾晒',
-        time: props.formData.plantInfo.harvestDate,
+        time: props.formData.plant.harvestDate,
         active: true,
         type: 'harvest'
       })

@@ -6,7 +6,9 @@
           <span class="title">溯源详情</span>
           <ElSpace>
             <ElButton type="primary" @click="downloadQRCode" v-if="traceData.qrCodeUrl">
-              <ElIcon><Download /></ElIcon>
+              <ElIcon>
+                <Download />
+              </ElIcon>
               下载二维码
             </ElButton>
             <ElButton @click="goBack">返回</ElButton>
@@ -43,23 +45,23 @@
               <div class="section-title">产地信息</div>
             </template>
             <ElDescriptions :column="1" border>
-              <ElDescriptionsItem label="产地名称">{{
-                traceData.originInfo?.originName
-              }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="详细地址">{{
-                traceData.originInfo?.originAddress
-              }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="产地位置" v-if="traceData.originInfo?.originLocation">
-                {{ traceData.originInfo?.originLocation }}
+              <ElDescriptionsItem label="产地名称"
+                >{{ traceData.origin?.originName }}
+              </ElDescriptionsItem>
+              <ElDescriptionsItem label="详细地址"
+                >{{ traceData.origin?.originAddress }}
+              </ElDescriptionsItem>
+              <ElDescriptionsItem label="产地位置" v-if="traceData.origin?.originLocation">
+                {{ traceData.origin?.originLocation }}
               </ElDescriptionsItem>
             </ElDescriptions>
-            <div v-if="traceData.originInfo?.originImages?.length" class="image-section">
+            <div v-if="traceData.origin?.originImages?.length" class="image-section">
               <div class="image-title">产地环境照片</div>
               <ElImage
-                v-for="(img, index) in traceData.originInfo?.originImages"
+                v-for="(img, index) in traceData.origin?.originImages"
                 :key="index"
                 :src="img"
-                :preview-src-list="traceData.originInfo?.originImages"
+                :preview-src-list="traceData.origin?.originImages"
                 fit="cover"
                 class="origin-image"
               />
@@ -71,25 +73,25 @@
               <div class="section-title">种植信息</div>
             </template>
             <ElDescriptions :column="2" border>
-              <ElDescriptionsItem label="种植方式">{{
-                traceData.plantInfo?.plantMethod
-              }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="播种日期">{{
-                traceData.plantInfo?.sowDate
-              }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="收获日期">{{
-                traceData.plantInfo?.harvestDate
-              }}</ElDescriptionsItem>
+              <ElDescriptionsItem label="种植方式"
+                >{{ traceData.plant?.plantMethod }}
+              </ElDescriptionsItem>
+              <ElDescriptionsItem label="播种日期"
+                >{{ traceData.plant?.sowDate }}
+              </ElDescriptionsItem>
+              <ElDescriptionsItem label="收获日期"
+                >{{ traceData.plant?.harvestDate }}
+              </ElDescriptionsItem>
             </ElDescriptions>
-            <ElDescriptions :column="1" border v-if="traceData.plantInfo?.fertilizer">
-              <ElDescriptionsItem label="肥料使用情况">{{
-                traceData.plantInfo?.fertilizer
-              }}</ElDescriptionsItem>
+            <ElDescriptions :column="1" border v-if="traceData.plant?.fertilizer">
+              <ElDescriptionsItem label="肥料使用情况"
+                >{{ traceData.plant?.fertilizer }}
+              </ElDescriptionsItem>
             </ElDescriptions>
-            <ElDescriptions :column="1" border v-if="traceData.plantInfo?.pesticide">
-              <ElDescriptionsItem label="农药使用情况">{{
-                traceData.plantInfo?.pesticide
-              }}</ElDescriptionsItem>
+            <ElDescriptions :column="1" border v-if="traceData.plant?.pesticide">
+              <ElDescriptionsItem label="农药使用情况"
+                >{{ traceData.plant?.pesticide }}
+              </ElDescriptionsItem>
             </ElDescriptions>
           </ElCard>
 
@@ -115,7 +117,9 @@
                 </div>
               </div>
               <div v-else class="no-qr-code">
-                <ElIcon :size="60" color="#ccc"><Picture /></ElIcon>
+                <ElIcon :size="60" color="#ccc">
+                  <Picture />
+                </ElIcon>
                 <div class="no-qr-text">暂无二维码</div>
               </div>
             </div>
@@ -172,11 +176,11 @@
     updatedTime: '',
     farmerId: 0,
     farmerName: '',
-    originInfo: {
+    origin: {
       originName: '',
       originAddress: ''
     },
-    plantInfo: {
+    plant: {
       plantMethod: '',
       sowDate: '',
       harvestDate: ''
@@ -186,27 +190,27 @@
   const timelineList = computed(() => {
     const list = []
 
-    if (traceData.value.originInfo?.originName) {
+    if (traceData.value.origin?.originName) {
       list.push({
         title: '产地',
-        desc: traceData.value.originInfo?.originAddress,
-        time: traceData.value.plantInfo?.sowDate || ''
+        desc: traceData.value.origin?.originAddress,
+        time: traceData.value.plant?.sowDate || ''
       })
     }
 
-    if (traceData.value.plantInfo?.sowDate) {
+    if (traceData.value.plant?.sowDate) {
       list.push({
         title: '播种',
-        desc: traceData.value.plantInfo?.plantMethod,
-        time: traceData.value.plantInfo?.sowDate
+        desc: traceData.value.plant?.plantMethod,
+        time: traceData.value.plant?.sowDate
       })
     }
 
-    if (traceData.value.plantInfo?.harvestDate) {
+    if (traceData.value.plant?.harvestDate) {
       list.push({
         title: '收获',
         desc: '机械化收割，自然晾晒',
-        time: traceData.value.plantInfo?.harvestDate
+        time: traceData.value.plant?.harvestDate
       })
     }
 
@@ -259,6 +263,13 @@
     try {
       const res = await fetchGetTraceById(Number(id))
       if (res.data) {
+        if (res.data.origin?.originImages && typeof res.data.origin.originImages === 'string') {
+          try {
+            res.data.origin.originImages = JSON.parse(res.data.origin.originImages)
+          } catch {
+            res.data.origin.originImages = []
+          }
+        }
         traceData.value = res.data
       }
     } catch (error) {

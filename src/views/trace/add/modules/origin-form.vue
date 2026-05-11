@@ -12,7 +12,7 @@
           >
             选择商品
           </ElButton>
-          <ElButton size="small" @click="showProductSelect = true" v-else> 更换商品 </ElButton>
+          <ElButton size="small" @click="showProductSelect = true" v-else> 更换商品</ElButton>
         </div>
       </template>
 
@@ -24,18 +24,18 @@
 
       <div v-else>
         <ElDescriptions :column="2" border>
-          <ElDescriptionsItem label="商品名称">{{
-            selectedProduct.productName
-          }}</ElDescriptionsItem>
-          <ElDescriptionsItem label="商品编号">{{
-            selectedProduct.productCode
-          }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="商品名称"
+            >{{ selectedProduct.productName }}
+          </ElDescriptionsItem>
+          <ElDescriptionsItem label="商品编号"
+            >{{ selectedProduct.productCode }}
+          </ElDescriptionsItem>
           <ElDescriptionsItem label="生产批次">
             <ElInput v-model="formData.batchNo" placeholder="请输入生产批次" />
           </ElDescriptionsItem>
-          <ElDescriptionsItem label="商品分类">{{
-            selectedProduct.categoryName
-          }}</ElDescriptionsItem>
+          <ElDescriptionsItem label="商品分类"
+            >{{ selectedProduct.categoryName }}
+          </ElDescriptionsItem>
           <ElDescriptionsItem label="价格">¥{{ selectedProduct.price }}</ElDescriptionsItem>
           <ElDescriptionsItem label="库存">{{ selectedProduct.stock }}</ElDescriptionsItem>
         </ElDescriptions>
@@ -50,16 +50,16 @@
             <span class="required">*</span>
           </div>
         </template>
-        <ElForm ref="formRef" :model="formData.originInfo" :rules="rules" label-width="120px">
+        <ElForm ref="formRef" :model="formData.origin" :rules="rules" label-width="120px">
           <ElFormItem label="产地名称" prop="originName">
-            <ElInput v-model="formData.originInfo.originName" placeholder="请输入产地名称" />
+            <ElInput v-model="formData.origin.originName" placeholder="请输入产地名称" />
           </ElFormItem>
           <ElFormItem label="详细地址" prop="originAddress">
-            <ElInput v-model="formData.originInfo.originAddress" placeholder="请输入详细地址" />
+            <ElInput v-model="formData.origin.originAddress" placeholder="请输入详细地址" />
           </ElFormItem>
           <ElFormItem label="产地位置">
             <ElInput
-              v-model="formData.originInfo.originLocation"
+              v-model="formData.origin.originLocation"
               placeholder="请输入经纬度坐标，如：127.1536, 44.5238"
             />
           </ElFormItem>
@@ -76,7 +76,9 @@
               :limit="9"
               multiple
             >
-              <ElIcon><Plus /></ElIcon>
+              <ElIcon>
+                <Plus />
+              </ElIcon>
             </ElUpload>
           </ElFormItem>
         </ElForm>
@@ -106,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed } from 'vue'
+  import { ref, computed, watch, onMounted } from 'vue'
   import { Plus } from '@element-plus/icons-vue'
   import { ElMessage } from 'element-plus'
   import type { FormInstance, FormRules, UploadProps, UploadUserFile } from 'element-plus'
@@ -114,6 +116,7 @@
   import type { ProductListItem } from '@/types/api/product'
   import { useUserStore } from '@/store/modules/user'
   import ProductSelectDialog from './product-select-dialog.vue'
+  import { fetchGetProductById } from '@/api/product'
 
   interface Props {
     formData: TraceAddParams
@@ -150,6 +153,18 @@
     Authorization: userStore.accessToken
   }))
 
+  const loadProductInfo = async (productId: number) => {
+    if (!productId) return
+    try {
+      const res = await fetchGetProductById(productId)
+      if (res) {
+        selectedProduct.value = res
+      }
+    } catch (error) {
+      console.error('加载商品信息失败:', error)
+    }
+  }
+
   const handleProductSelect = (product: ProductListItem) => {
     selectedProduct.value = product
     props.formData.productId = product.id
@@ -163,8 +178,8 @@
 
   const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
     if (response && response.data && response.data.url) {
-      props.formData.originInfo.originImages = props.formData.originInfo.originImages || []
-      props.formData.originInfo.originImages.push(response.data.url)
+      props.formData.origin.originImages = props.formData.origin.originImages || []
+      props.formData.origin.originImages.push(response.data.url)
       ElMessage.success('图片上传成功')
     }
   }
@@ -176,17 +191,33 @@
 
   const handleRemove: UploadProps['onRemove'] = (uploadFile, uploadFiles) => {
     const index = fileList.value.findIndex((file) => file.uid === uploadFile.uid)
-    if (index !== -1 && props.formData.originInfo.originImages) {
-      props.formData.originInfo.originImages.splice(index, 1)
+    if (index !== -1 && props.formData.origin.originImages) {
+      props.formData.origin.originImages.splice(index, 1)
     }
   }
 
   const validate = async () => {
     if (!selectedProduct.value) {
+      ElMessage.warning('请先选择商品')
       return false
     }
-    return await formRef.value?.validate().catch(() => false)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) {
+      ElMessage.warning('请完善产地信息')
+      return false
+    }
+    return true
   }
+
+  watch(
+    () => props.formData.productId,
+    (newId) => {
+      if (newId && !selectedProduct.value) {
+        loadProductInfo(newId)
+      }
+    },
+    { immediate: true }
+  )
 
   defineExpose({
     validate

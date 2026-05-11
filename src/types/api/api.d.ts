@@ -16,6 +16,7 @@ import * as ShopTypes from './shop'
 import * as CartTypes from './cart'
 import * as AddressTypes from './address'
 import * as ContentOperationTypes from './content-operation'
+import * as TraceTypes from './trace'
 
 declare global {
   namespace Api {
@@ -31,6 +32,7 @@ declare global {
     export import Cart = CartTypes
     export import Address = AddressTypes
     export import ContentOperation = ContentOperationTypes
+    export import Trace = TraceTypes
   }
 }
 

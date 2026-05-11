@@ -7,9 +7,9 @@
           <span class="required">*</span>
         </div>
       </template>
-      <ElForm ref="formRef" :model="formData.plantInfo" :rules="rules" label-width="120px">
+      <ElForm ref="formRef" :model="formData.plant" :rules="rules" label-width="120px">
         <ElFormItem label="种植方式" prop="plantMethod">
-          <ElRadioGroup v-model="formData.plantInfo.plantMethod">
+          <ElRadioGroup v-model="formData.plant.plantMethod">
             <ElRadioButton label="有机种植" />
             <ElRadioButton label="绿色种植" />
             <ElRadioButton label="常规种植" />
@@ -17,7 +17,7 @@
         </ElFormItem>
         <ElFormItem label="播种日期" prop="sowDate">
           <ElDatePicker
-            v-model="formData.plantInfo.sowDate"
+            v-model="formData.plant.sowDate"
             type="date"
             placeholder="请选择播种日期"
             value-format="YYYY-MM-DD"
@@ -26,7 +26,7 @@
         </ElFormItem>
         <ElFormItem label="收获日期" prop="harvestDate">
           <ElDatePicker
-            v-model="formData.plantInfo.harvestDate"
+            v-model="formData.plant.harvestDate"
             type="date"
             placeholder="请选择收获日期"
             value-format="YYYY-MM-DD"
@@ -35,7 +35,7 @@
         </ElFormItem>
         <ElFormItem label="肥料使用情况">
           <ElInput
-            v-model="formData.plantInfo.fertilizer"
+            v-model="formData.plant.fertilizer"
             type="textarea"
             :rows="3"
             placeholder="请描述使用的肥料种类、用量及使用时间"
@@ -43,7 +43,7 @@
         </ElFormItem>
         <ElFormItem label="农药使用情况">
           <ElInput
-            v-model="formData.plantInfo.pesticide"
+            v-model="formData.plant.pesticide"
             type="textarea"
             :rows="3"
             placeholder="请描述使用的农药种类、用量及使用时间"
@@ -77,7 +77,8 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
+  import { ElMessage } from 'element-plus'
   import type { FormInstance, FormRules } from 'element-plus'
   import type { TraceAddParams } from '@/types/api/trace'
 
@@ -98,31 +99,31 @@
   const timelineList = computed(() => {
     const list = []
 
-    if (props.formData.originInfo.originName) {
+    if (props.formData.origin.originName) {
       list.push({
         title: '产地',
-        desc: props.formData.originInfo.originAddress,
-        time: props.formData.plantInfo.sowDate,
+        desc: props.formData.origin.originAddress,
+        time: props.formData.plant.sowDate,
         active: true,
         type: 'origin'
       })
     }
 
-    if (props.formData.plantInfo.sowDate) {
+    if (props.formData.plant.sowDate) {
       list.push({
         title: '播种',
-        desc: props.formData.plantInfo.plantMethod,
-        time: props.formData.plantInfo.sowDate,
+        desc: props.formData.plant.plantMethod,
+        time: props.formData.plant.sowDate,
         active: true,
         type: 'plant'
       })
     }
 
-    if (props.formData.plantInfo.harvestDate) {
+    if (props.formData.plant.harvestDate) {
       list.push({
         title: '收获',
         desc: '机械化收割，自然晾晒',
-        time: props.formData.plantInfo.harvestDate,
+        time: props.formData.plant.harvestDate,
         active: true,
         type: 'harvest'
       })
@@ -132,7 +133,12 @@
   })
 
   const validate = async () => {
-    return await formRef.value?.validate().catch(() => false)
+    const valid = await formRef.value?.validate().catch(() => false)
+    if (!valid) {
+      ElMessage.warning('请完善种植信息')
+      return false
+    }
+    return true
   }
 
   defineExpose({

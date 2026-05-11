@@ -53,13 +53,13 @@
   const formData = reactive<TraceAddParams>({
     productId: Number(route.query.productId) || 0,
     batchNo: '',
-    originInfo: {
+    origin: {
       originName: '',
       originAddress: '',
       originImages: [],
       originLocation: ''
     },
-    plantInfo: {
+    plant: {
       plantMethod: '有机种植',
       sowDate: '',
       harvestDate: '',
@@ -92,7 +92,28 @@
   const handleSubmit = async () => {
     submitting.value = true
     try {
-      await fetchAddTrace(formData)
+      const submitData = {
+        productId: formData.productId,
+        batchNo: formData.batchNo,
+        origin: {
+          originName: formData.origin.originName,
+          originAddress: formData.origin.originAddress,
+          originLocation: formData.origin.originLocation,
+          originImages:
+            formData.origin.originImages && formData.origin.originImages.length > 0
+              ? JSON.stringify(formData.origin.originImages)
+              : undefined
+        },
+        plant: {
+          plantMethod: formData.plant.plantMethod,
+          sowDate: formData.plant.sowDate,
+          harvestDate: formData.plant.harvestDate,
+          fertilizer: formData.plant.fertilizer,
+          pesticide: formData.plant.pesticide
+        },
+        remark: formData.remark
+      }
+      await fetchAddTrace(submitData as any)
       ElMessage.success('提交成功')
       ElMessageBox.alert(
         '溯源信息已提交审核，审核通过后消费者可通过溯源码查询该商品的完整溯源信息。',

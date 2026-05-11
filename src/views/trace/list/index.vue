@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed } from 'vue'
+  import { ref, computed, onActivated } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElTag, ElButton, ElSpace, ElMessage, ElMessageBox } from 'element-plus'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
@@ -319,6 +319,10 @@
     }
     resetSearchParams()
   }
+
+  onActivated(() => {
+    getData()
+  })
 </script>
 
 <style scoped lang="scss">

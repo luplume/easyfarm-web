@@ -56,23 +56,23 @@ export interface PlantInfo {
 export interface TraceAddParams {
   productId: number
   batchNo: string
-  originInfo: OriginInfo
-  plantInfo: PlantInfo
+  origin: OriginInfo
+  plant: PlantInfo
   remark?: string
 }
 
 /** 溯源更新参数 */
 export interface TraceUpdateParams {
   id: number
-  originInfo?: Partial<OriginInfo>
-  plantInfo?: Partial<PlantInfo>
+  origin?: Partial<OriginInfo>
+  plant?: Partial<PlantInfo>
   remark?: string
 }
 
 /** 溯源详情 */
 export interface TraceDetail extends TraceListItem {
-  originInfo: OriginInfo
-  plantInfo: PlantInfo
+  origin: OriginInfo
+  plant: PlantInfo
   remark?: string
   productImage?: string
   productTags?: Array<{ name: string; type: string }>
