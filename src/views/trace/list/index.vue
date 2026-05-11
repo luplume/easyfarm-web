@@ -43,6 +43,7 @@
   import { useRouter } from 'vue-router'
   import { ElTag, ElButton, ElSpace, ElMessage, ElMessageBox } from 'element-plus'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
+  import ArtButtonMore, { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetTraceList, fetchDeleteTrace, fetchSubmitTraceAudit } from '@/api/trace'
   import TraceSearch from './modules/trace-search.vue'
@@ -163,6 +164,26 @@
     ElMessage.success('二维码下载成功')
   }
 
+  const handleOperationClick = (item: ButtonMoreItem, row: TraceListItem) => {
+    switch (item.key) {
+      case 'view':
+        handleView(row)
+        break
+      case 'download':
+        handleDownloadQRCode(row)
+        break
+      case 'audit':
+        handleSubmitAudit(row)
+        break
+      case 'edit':
+        handleEdit(row)
+        break
+      case 'delete':
+        handleDelete(row)
+        break
+    }
+  }
+
   const {
     columns,
     columnChecks,
@@ -249,57 +270,56 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 280,
+          width: 80,
           fixed: 'right',
-          formatter: (row) =>
-            h('div', { class: 'flex items-center gap-2' }, [
-              h(
-                ElButton,
-                {
-                  type: 'primary',
-                  link: true,
-                  size: 'small',
-                  onClick: () => handleView(row)
-                },
-                () => '查看'
-              ),
-              row.qrCodeUrl
-                ? h(
-                    ElButton,
-                    {
-                      type: 'success',
-                      link: true,
-                      size: 'small',
-                      onClick: () => handleDownloadQRCode(row)
-                    },
-                    () => '下载二维码'
-                  )
-                : null,
-              isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)
-                ? h(
-                    ElButton,
-                    {
-                      type: 'warning',
-                      link: true,
-                      size: 'small',
-                      onClick: () => handleSubmitAudit(row)
-                    },
-                    () => '提交审核'
-                  )
-                : null,
-              isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)
-                ? h(ArtButtonTable, {
-                    type: 'edit',
-                    onClick: () => handleEdit(row)
-                  })
-                : null,
-              isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)
-                ? h(ArtButtonTable, {
-                    type: 'delete',
-                    onClick: () => handleDelete(row)
-                  })
-                : null
-            ])
+          formatter: (row) => {
+            const menuItems: ButtonMoreItem[] = [
+              {
+                key: 'view',
+                label: '查看',
+                icon: 'ri:eye-line'
+              }
+            ]
+
+            if (row.qrCodeUrl) {
+              menuItems.push({
+                key: 'download',
+                label: '下载二维码',
+                icon: 'ri:qr-code-line'
+              })
+            }
+
+            if (isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)) {
+              menuItems.push({
+                key: 'audit',
+                label: '提交审核',
+                icon: 'ri:send-plane-line'
+              })
+              menuItems.push({
+                key: 'edit',
+                label: '编辑',
+                icon: 'ri:edit-line'
+              })
+              menuItems.push({
+                key: 'delete',
+                label: '删除',
+                icon: 'ri:delete-bin-line',
+                color: '#f56c6c'
+              })
+            }
+
+            if (menuItems.length === 1) {
+              return h(ArtButtonTable, {
+                type: 'view',
+                onClick: () => handleView(row)
+              })
+            }
+
+            return h(ArtButtonMore, {
+              list: menuItems,
+              onClick: (item: ButtonMoreItem) => handleOperationClick(item, row)
+            })
+          }
         }
       ]
     }

@@ -1,5 +1,5 @@
 <template>
-  <div class="trace-detail">
+  <div class="trace-detail art-full-height">
     <ElCard shadow="never" class="detail-card">
       <template #header>
         <div class="card-header">
@@ -18,89 +18,120 @@
 
       <ElRow :gutter="20">
         <ElCol :span="16">
-          <ElCard shadow="hover" class="info-card">
-            <template #header>
-              <div class="section-title">基本信息</div>
-            </template>
-            <ElDescriptions :column="2" border>
-              <ElDescriptionsItem label="溯源码">
-                <ElTag type="primary" size="large">{{ traceData.traceCode }}</ElTag>
-              </ElDescriptionsItem>
-              <ElDescriptionsItem label="审核状态">
-                <ElTag :type="getAuditStatusType(traceData.auditStatus)">
-                  {{ getAuditStatusText(traceData.auditStatus) }}
-                </ElTag>
-              </ElDescriptionsItem>
-              <ElDescriptionsItem label="商品名称">{{ traceData.productName }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="商品编号">{{ traceData.productCode }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="生产批次">{{ traceData.batchNo }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="农户">{{ traceData.farmerName }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="创建时间">{{ traceData.createdTime }}</ElDescriptionsItem>
-              <ElDescriptionsItem label="更新时间">{{ traceData.updatedTime }}</ElDescriptionsItem>
-            </ElDescriptions>
-          </ElCard>
-
-          <ElCard shadow="hover" class="info-card">
-            <template #header>
-              <div class="section-title">产地信息</div>
-            </template>
-            <ElDescriptions :column="1" border>
-              <ElDescriptionsItem label="产地名称"
-                >{{ traceData.origin?.originName }}
-              </ElDescriptionsItem>
-              <ElDescriptionsItem label="详细地址"
-                >{{ traceData.origin?.originAddress }}
-              </ElDescriptionsItem>
-              <ElDescriptionsItem label="产地位置" v-if="traceData.origin?.originLocation">
-                {{ traceData.origin?.originLocation }}
-              </ElDescriptionsItem>
-            </ElDescriptions>
-            <div v-if="traceData.origin?.originImages?.length" class="image-section">
-              <div class="image-title">产地环境照片</div>
-              <ElImage
-                v-for="(img, index) in traceData.origin?.originImages"
-                :key="index"
-                :src="img"
-                :preview-src-list="traceData.origin?.originImages"
-                fit="cover"
-                class="origin-image"
-              />
+          <div class="info-card">
+            <div class="info-card-title">基本信息</div>
+            <div class="info-card-body">
+              <div class="info-item">
+                <span class="info-label">溯源码</span>
+                <span class="info-value">
+                  <ElTag type="primary" size="small">{{ traceData.traceCode }}</ElTag>
+                </span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">商品名称</span>
+                <span class="info-value">{{ traceData.productName || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">商品编号</span>
+                <span class="info-value">{{ traceData.productCode || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">生产批次</span>
+                <span class="info-value">{{ traceData.batchNo || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">农户</span>
+                <span class="info-value">{{ traceData.farmerName || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">创建时间</span>
+                <span class="info-value">{{ traceData.createdTime || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">更新时间</span>
+                <span class="info-value">{{ traceData.updatedTime || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">审核状态</span>
+                <span class="info-value">
+                  <ElTag :type="getAuditStatusType(traceData.auditStatus)" size="small">
+                    {{ getAuditStatusText(traceData.auditStatus) }}
+                  </ElTag>
+                </span>
+              </div>
+              <div class="info-item" v-if="traceData.auditStatus === 2 && traceData.auditRemark">
+                <span class="info-label">拒绝原因</span>
+                <span class="info-value">{{ traceData.auditRemark }}</span>
+              </div>
             </div>
-          </ElCard>
+          </div>
 
-          <ElCard shadow="hover" class="info-card">
-            <template #header>
-              <div class="section-title">种植信息</div>
-            </template>
-            <ElDescriptions :column="2" border>
-              <ElDescriptionsItem label="种植方式"
-                >{{ traceData.plant?.plantMethod }}
-              </ElDescriptionsItem>
-              <ElDescriptionsItem label="播种日期"
-                >{{ traceData.plant?.sowDate }}
-              </ElDescriptionsItem>
-              <ElDescriptionsItem label="收获日期"
-                >{{ traceData.plant?.harvestDate }}
-              </ElDescriptionsItem>
-            </ElDescriptions>
-            <ElDescriptions :column="1" border v-if="traceData.plant?.fertilizer">
-              <ElDescriptionsItem label="肥料使用情况"
-                >{{ traceData.plant?.fertilizer }}
-              </ElDescriptionsItem>
-            </ElDescriptions>
-            <ElDescriptions :column="1" border v-if="traceData.plant?.pesticide">
-              <ElDescriptionsItem label="农药使用情况"
-                >{{ traceData.plant?.pesticide }}
-              </ElDescriptionsItem>
-            </ElDescriptions>
-          </ElCard>
+          <div class="info-card">
+            <div class="info-card-title">产地信息</div>
+            <div class="info-card-body">
+              <div class="info-item">
+                <span class="info-label">产地名称</span>
+                <span class="info-value">{{ traceData.origin?.originName || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">详细地址</span>
+                <span class="info-value">{{ traceData.origin?.originAddress || '暂无' }}</span>
+              </div>
+              <div class="info-item" v-if="traceData.origin?.originLocation">
+                <span class="info-label">产地位置</span>
+                <span class="info-value">{{ traceData.origin?.originLocation }}</span>
+              </div>
+              <div v-if="traceData.origin?.originImages?.length" class="info-item full-width">
+                <span class="info-label">产地照片</span>
+                <div class="images-list">
+                  <ElImage
+                    v-for="(img, index) in traceData.origin?.originImages"
+                    :key="index"
+                    :src="img"
+                    :preview-src-list="traceData.origin?.originImages"
+                    fit="cover"
+                    class="preview-img"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
 
-          <ElCard shadow="hover" class="info-card" v-if="traceData.remark">
-            <template #header>
-              <div class="section-title">备注说明</div>
-            </template>
-            <div class="remark-content">{{ traceData.remark }}</div>
-          </ElCard>
+          <div class="info-card">
+            <div class="info-card-title">种植信息</div>
+            <div class="info-card-body">
+              <div class="info-item">
+                <span class="info-label">种植方式</span>
+                <span class="info-value">{{ traceData.plant?.plantMethod || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">播种日期</span>
+                <span class="info-value">{{ traceData.plant?.sowDate || '暂无' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">收获日期</span>
+                <span class="info-value">{{ traceData.plant?.harvestDate || '暂无' }}</span>
+              </div>
+              <div class="info-item full-width" v-if="traceData.plant?.fertilizer">
+                <span class="info-label">肥料使用情况</span>
+                <span class="info-value">{{ traceData.plant?.fertilizer }}</span>
+              </div>
+              <div class="info-item full-width" v-if="traceData.plant?.pesticide">
+                <span class="info-label">农药使用情况</span>
+                <span class="info-value">{{ traceData.plant?.pesticide }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card" v-if="traceData.remark">
+            <div class="info-card-title">备注说明</div>
+            <div class="info-card-body">
+              <div class="info-item full-width">
+                <span class="info-label">备注内容</span>
+                <span class="info-value">{{ traceData.remark }}</span>
+              </div>
+            </div>
+          </div>
         </ElCol>
 
         <ElCol :span="8">
@@ -262,15 +293,15 @@
 
     try {
       const res = await fetchGetTraceById(Number(id))
-      if (res.data) {
-        if (res.data.origin?.originImages && typeof res.data.origin.originImages === 'string') {
+      if (res) {
+        if (res.origin?.originImages && typeof res.origin.originImages === 'string') {
           try {
-            res.data.origin.originImages = JSON.parse(res.data.origin.originImages)
+            res.origin.originImages = JSON.parse(res.origin.originImages)
           } catch {
-            res.data.origin.originImages = []
+            res.origin.originImages = []
           }
         }
-        traceData.value = res.data
+        traceData.value = res
       }
     } catch (error) {
       ElMessage.error('加载溯源详情失败')
@@ -285,9 +316,17 @@
 
 <style scoped lang="scss">
   .trace-detail {
-    padding: 20px;
-
     .detail-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
+
+      :deep(.el-card__body) {
+        flex: 1;
+        overflow-y: auto;
+      }
+
       .card-header {
         display: flex;
         justify-content: space-between;
@@ -301,41 +340,70 @@
     }
 
     .info-card {
-      margin-bottom: 20px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
 
       &:last-child {
         margin-bottom: 0;
       }
+    }
 
-      .section-title {
-        font-size: 16px;
-        font-weight: 600;
+    .info-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #303133;
+      margin-bottom: 12px;
+    }
+
+    .info-card-body {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 24px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+
+      &.full-width {
+        grid-column: span 2;
       }
+    }
 
-      .image-section {
-        margin-top: 20px;
+    .info-label {
+      flex-shrink: 0;
+      width: 80px;
+      font-size: 13px;
+      color: #909399;
+    }
 
-        .image-title {
-          font-size: 14px;
-          font-weight: 500;
-          margin-bottom: 12px;
-          color: #606266;
-        }
+    .info-value {
+      flex: 1;
+      font-size: 14px;
+      color: #303133;
+      word-break: break-all;
 
-        .origin-image {
-          width: 100px;
-          height: 100px;
-          margin-right: 10px;
-          margin-bottom: 10px;
-          border-radius: 4px;
-          cursor: pointer;
-        }
+      &.text-danger {
+        color: var(--el-color-danger);
       }
+    }
 
-      .remark-content {
-        line-height: 1.6;
-        color: #606266;
-      }
+    .images-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .preview-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid #e4e7ed;
     }
 
     .qr-code-card {
