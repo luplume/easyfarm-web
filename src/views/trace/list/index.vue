@@ -275,7 +275,7 @@
                     () => '下载二维码'
                   )
                 : null,
-              isFarmer.value && row.auditStatus === 0
+              isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)
                 ? h(
                     ElButton,
                     {
@@ -287,13 +287,13 @@
                     () => '提交审核'
                   )
                 : null,
-              isFarmer.value && row.auditStatus === 0
+              isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)
                 ? h(ArtButtonTable, {
                     type: 'edit',
                     onClick: () => handleEdit(row)
                   })
                 : null,
-              isFarmer.value && row.auditStatus === 0
+              isFarmer.value && (row.auditStatus === 2 || row.auditStatus == null)
                 ? h(ArtButtonTable, {
                     type: 'delete',
                     onClick: () => handleDelete(row)
