@@ -30,7 +30,11 @@
           <ElDescriptionsItem label="商品编号"
             >{{ selectedProduct.productCode }}
           </ElDescriptionsItem>
-          <ElDescriptionsItem label="生产批次">
+          <ElDescriptionsItem>
+            <template #label>
+              <span>生产批次</span>
+              <span class="required-mark">*</span>
+            </template>
             <ElInput v-model="formData.batchNo" placeholder="请输入生产批次" />
           </ElDescriptionsItem>
           <ElDescriptionsItem label="商品分类"
@@ -108,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, watch, onMounted } from 'vue'
+  import { ref, computed, watch } from 'vue'
   import { Plus } from '@element-plus/icons-vue'
   import { ElMessage } from 'element-plus'
   import type { FormInstance, FormRules, UploadProps, UploadUserFile } from 'element-plus'
@@ -176,7 +180,7 @@
     dialogVisible.value = true
   }
 
-  const handleSuccess: UploadProps['onSuccess'] = (response, uploadFile) => {
+  const handleSuccess: UploadProps['onSuccess'] = (response) => {
     if (response && response.data && response.data.url) {
       props.formData.origin.originImages = props.formData.origin.originImages || []
       props.formData.origin.originImages.push(response.data.url)
@@ -184,12 +188,12 @@
     }
   }
 
-  const handleUploadError: UploadProps['onError'] = (error, uploadFile, uploadFiles) => {
+  const handleUploadError: UploadProps['onError'] = (error) => {
     console.error('图片上传失败:', error)
     ElMessage.error('图片上传失败，请重试')
   }
 
-  const handleRemove: UploadProps['onRemove'] = (uploadFile, uploadFiles) => {
+  const handleRemove: UploadProps['onRemove'] = (uploadFile) => {
     const index = fileList.value.findIndex((file) => file.uid === uploadFile.uid)
     if (index !== -1 && props.formData.origin.originImages) {
       props.formData.origin.originImages.splice(index, 1)
@@ -199,6 +203,10 @@
   const validate = async () => {
     if (!selectedProduct.value) {
       ElMessage.warning('请先选择商品')
+      return false
+    }
+    if (!props.formData.batchNo || !props.formData.batchNo.trim()) {
+      ElMessage.warning('请输入生产批次')
       return false
     }
     const valid = await formRef.value?.validate().catch(() => false)
@@ -228,6 +236,7 @@
   .origin-form {
     .form-section {
       margin-bottom: 20px;
+      border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
 
       &:last-child {
         margin-bottom: 0;
@@ -256,6 +265,12 @@
 
     :deep(.el-descriptions__label) {
       width: 120px;
+    }
+
+    .required-mark {
+      color: var(--el-color-danger);
+      margin-left: 4px;
+      font-size: 14px;
     }
   }
 </style>

@@ -36,6 +36,7 @@ export const traceRoutes: AppRouteRecord = {
       component: '/trace/detail',
       meta: {
         title: 'menus.trace.detail',
+        isHide: true,
         keepAlive: false,
         roles: ['SUPER', 'ADMIN', 'FARMER']
       }

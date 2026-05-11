@@ -127,7 +127,7 @@
         }
       )
     } catch (error) {
-      ElMessage.error('提交失败')
+      console.error('提交失败:', error)
     } finally {
       submitting.value = false
     }
@@ -135,14 +135,9 @@
 </script>
 
 <style scoped lang="scss">
-  .trace-add-container {
-    padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
   .step-card {
     margin-bottom: 20px;
+    border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
   }
 
   .form-container {

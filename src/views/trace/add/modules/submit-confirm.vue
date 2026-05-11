@@ -24,9 +24,9 @@
         <ElDescriptionsItem label="生产批次">{{ formData.batchNo }}</ElDescriptionsItem>
         <ElDescriptionsItem label="商品分类">{{ productInfo.categoryName }}</ElDescriptionsItem>
         <ElDescriptionsItem label="产地">{{ formData.origin.originName }}</ElDescriptionsItem>
-        <ElDescriptionsItem label="种植方式">{{ formData.plant.plantMethod }} </ElDescriptionsItem>
+        <ElDescriptionsItem label="种植方式">{{ formData.plant.plantMethod }}</ElDescriptionsItem>
         <ElDescriptionsItem label="播种日期">{{ formData.plant.sowDate }}</ElDescriptionsItem>
-        <ElDescriptionsItem label="收获日期">{{ formData.plant.harvestDate }} </ElDescriptionsItem>
+        <ElDescriptionsItem label="收获日期">{{ formData.plant.harvestDate }}</ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>
 
@@ -182,6 +182,7 @@
   .submit-confirm {
     .form-section {
       margin-bottom: 20px;
+      border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
 
       &:last-child {
         margin-bottom: 0;
@@ -200,8 +201,6 @@
     }
 
     .alert-box {
-      margin-bottom: 20px;
-
       p {
         margin: 0;
         line-height: 1.6;

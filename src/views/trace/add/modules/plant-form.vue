@@ -77,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { ElMessage } from 'element-plus'
   import type { FormInstance, FormRules } from 'element-plus'
   import type { TraceAddParams } from '@/types/api/trace'
@@ -90,11 +90,30 @@
 
   const formRef = ref<FormInstance>()
 
+  const validateHarvestDate = (rule: any, value: any, callback: any) => {
+    if (!value) {
+      callback(new Error('请选择收获日期'))
+    } else if (props.formData.plant.sowDate && value < props.formData.plant.sowDate) {
+      callback(new Error('收获日期不能早于播种日期'))
+    } else {
+      callback()
+    }
+  }
+
   const rules: FormRules = {
     plantMethod: [{ required: true, message: '请选择种植方式', trigger: 'change' }],
     sowDate: [{ required: true, message: '请选择播种日期', trigger: 'change' }],
-    harvestDate: [{ required: true, message: '请选择收获日期', trigger: 'change' }]
+    harvestDate: [{ required: true, validator: validateHarvestDate, trigger: 'change' }]
   }
+
+  watch(
+    () => props.formData.plant.sowDate,
+    () => {
+      if (props.formData.plant.harvestDate) {
+        formRef.value?.validateField('harvestDate')
+      }
+    }
+  )
 
   const timelineList = computed(() => {
     const list = []
@@ -150,6 +169,7 @@
   .plant-form {
     .form-section {
       margin-bottom: 20px;
+      border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
 
       &:last-child {
         margin-bottom: 0;
