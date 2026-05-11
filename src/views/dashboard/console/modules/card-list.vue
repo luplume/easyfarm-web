@@ -48,17 +48,66 @@
   })
 
   const adminCardData = ref<CardDataItem[]>([
-    { des: '平台交易额', icon: 'ri:wallet-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
-    { des: '本月订单', icon: 'ri:shopping-cart-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
-    { des: '活跃农户数', icon: 'ri:user-3-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
-    { des: '待审核农户', icon: 'ri:file-text-line', startVal: 0, duration: 1000, num: 0, change: '+0' }
+    {
+      des: '平台交易额',
+      icon: 'ri:wallet-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0%'
+    },
+    {
+      des: '本月订单',
+      icon: 'ri:shopping-cart-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0%'
+    },
+    {
+      des: '活跃农户数',
+      icon: 'ri:user-3-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0%'
+    },
+    {
+      des: '待审核农户',
+      icon: 'ri:file-text-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0'
+    }
   ])
 
   const farmerCardData = ref<CardDataItem[]>([
-    { des: '本月销售额', icon: 'ri:money-cny-circle-line', startVal: 0, duration: 1000, num: 0, change: '+0%' },
-    { des: '本月订单', icon: 'ri:file-list-3-line', startVal: 0, duration: 1000, num: 0, change: '+0' },
+    {
+      des: '本月销售额',
+      icon: 'ri:money-cny-circle-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0%'
+    },
+    {
+      des: '本月订单',
+      icon: 'ri:file-list-3-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0'
+    },
     { des: '待发货订单', icon: 'ri:truck-line', startVal: 0, duration: 1000, num: 0, change: '+0' },
-    { des: '在售商品', icon: 'ri:shopping-bag-line', startVal: 0, duration: 1000, num: 0, change: '+0' }
+    {
+      des: '在售商品',
+      icon: 'ri:shopping-bag-line',
+      startVal: 0,
+      duration: 1000,
+      num: 0,
+      change: '+0'
+    }
   ])
 
   const dataList = computed(() => (isFarmer.value ? farmerCardData.value : adminCardData.value))
@@ -73,18 +122,74 @@
       if (isFarmer.value) {
         const stats = await fetchFarmerStats()
         farmerCardData.value = [
-          { des: '本月销售额', icon: 'ri:money-cny-circle-line', startVal: 0, duration: 1000, num: toNumber(stats.monthSales), change: '+23%' },
-          { des: '本月订单', icon: 'ri:file-list-3-line', startVal: 0, duration: 1000, num: toNumber(stats.monthOrders), change: '+3' },
-          { des: '待发货订单', icon: 'ri:truck-line', startVal: 0, duration: 1000, num: toNumber(stats.pendingOrders), change: '+2' },
-          { des: '在售商品', icon: 'ri:shopping-bag-line', startVal: 0, duration: 1000, num: toNumber(stats.onSaleProducts), change: '+2' }
+          {
+            des: '本月销售额',
+            icon: 'ri:money-cny-circle-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.monthSales),
+            change: '+23%'
+          },
+          {
+            des: '本月订单',
+            icon: 'ri:file-list-3-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.monthOrders),
+            change: '+3'
+          },
+          {
+            des: '待发货订单',
+            icon: 'ri:truck-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.pendingOrders),
+            change: '+2'
+          },
+          {
+            des: '在售商品',
+            icon: 'ri:shopping-bag-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.onSaleProducts),
+            change: '+2'
+          }
         ]
       } else {
         const stats = await fetchAdminStats()
         adminCardData.value = [
-          { des: '平台交易额', icon: 'ri:wallet-line', startVal: 0, duration: 1000, num: toNumber(stats.totalTransactionAmount), change: '+15%' },
-          { des: '本月订单', icon: 'ri:shopping-cart-line', startVal: 0, duration: 1000, num: toNumber(stats.monthOrders), change: '+12%' },
-          { des: '活跃农户数', icon: 'ri:user-3-line', startVal: 0, duration: 1000, num: toNumber(stats.activeFarmers), change: '+8%' },
-          { des: '待审核农户', icon: 'ri:file-text-line', startVal: 0, duration: 1000, num: toNumber(stats.pendingFarmers), change: '+5' }
+          {
+            des: '平台交易额',
+            icon: 'ri:wallet-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.totalTransactionAmount),
+            change: '+15%'
+          },
+          {
+            des: '本月订单',
+            icon: 'ri:shopping-cart-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.monthOrders),
+            change: '+12%'
+          },
+          {
+            des: '活跃农户数',
+            icon: 'ri:user-3-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.activeFarmers),
+            change: '+8%'
+          },
+          {
+            des: '待审核农户',
+            icon: 'ri:file-text-line',
+            startVal: 0,
+            duration: 1000,
+            num: toNumber(stats.pendingFarmers),
+            change: '+5'
+          }
         ]
       }
     } catch (error) {

@@ -77,92 +77,92 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { FormInstance, FormRules } from 'element-plus'
-import type { TraceAddParams } from '@/types/api/trace'
+  import { computed } from 'vue'
+  import type { FormInstance, FormRules } from 'element-plus'
+  import type { TraceAddParams } from '@/types/api/trace'
 
-interface Props {
-  formData: TraceAddParams
-}
-
-const props = defineProps<Props>()
-
-const formRef = ref<FormInstance>()
-
-const rules: FormRules = {
-  plantMethod: [{ required: true, message: '请选择种植方式', trigger: 'change' }],
-  sowDate: [{ required: true, message: '请选择播种日期', trigger: 'change' }],
-  harvestDate: [{ required: true, message: '请选择收获日期', trigger: 'change' }]
-}
-
-const timelineList = computed(() => {
-  const list = []
-
-  if (props.formData.originInfo.originName) {
-    list.push({
-      title: '产地',
-      desc: props.formData.originInfo.originAddress,
-      time: props.formData.plantInfo.sowDate,
-      active: true,
-      type: 'origin'
-    })
+  interface Props {
+    formData: TraceAddParams
   }
 
-  if (props.formData.plantInfo.sowDate) {
-    list.push({
-      title: '播种',
-      desc: props.formData.plantInfo.plantMethod,
-      time: props.formData.plantInfo.sowDate,
-      active: true,
-      type: 'plant'
-    })
+  const props = defineProps<Props>()
+
+  const formRef = ref<FormInstance>()
+
+  const rules: FormRules = {
+    plantMethod: [{ required: true, message: '请选择种植方式', trigger: 'change' }],
+    sowDate: [{ required: true, message: '请选择播种日期', trigger: 'change' }],
+    harvestDate: [{ required: true, message: '请选择收获日期', trigger: 'change' }]
   }
 
-  if (props.formData.plantInfo.harvestDate) {
-    list.push({
-      title: '收获',
-      desc: '机械化收割，自然晾晒',
-      time: props.formData.plantInfo.harvestDate,
-      active: true,
-      type: 'harvest'
-    })
+  const timelineList = computed(() => {
+    const list = []
+
+    if (props.formData.originInfo.originName) {
+      list.push({
+        title: '产地',
+        desc: props.formData.originInfo.originAddress,
+        time: props.formData.plantInfo.sowDate,
+        active: true,
+        type: 'origin'
+      })
+    }
+
+    if (props.formData.plantInfo.sowDate) {
+      list.push({
+        title: '播种',
+        desc: props.formData.plantInfo.plantMethod,
+        time: props.formData.plantInfo.sowDate,
+        active: true,
+        type: 'plant'
+      })
+    }
+
+    if (props.formData.plantInfo.harvestDate) {
+      list.push({
+        title: '收获',
+        desc: '机械化收割，自然晾晒',
+        time: props.formData.plantInfo.harvestDate,
+        active: true,
+        type: 'harvest'
+      })
+    }
+
+    return list
+  })
+
+  const validate = async () => {
+    return await formRef.value?.validate().catch(() => false)
   }
 
-  return list
-})
-
-const validate = async () => {
-  return await formRef.value?.validate().catch(() => false)
-}
-
-defineExpose({
-  validate
-})
+  defineExpose({
+    validate
+  })
 </script>
 
 <style scoped lang="scss">
-.plant-form {
-  .form-section {
-    margin-bottom: 20px;
+  .plant-form {
+    .form-section {
+      margin-bottom: 20px;
 
-    &:last-child {
-      margin-bottom: 0;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .required {
+        color: var(--el-color-danger);
+      }
     }
   }
-
-  .card-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    .title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .required {
-      color: var(--el-color-danger);
-    }
-  }
-}
 </style>

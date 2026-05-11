@@ -3,7 +3,10 @@
     <div class="art-card-header">
       <div class="title">
         <h4>商品库存预警</h4>
-        <p>库存不足<span class="text-danger">{{ warningCount }}</span>种</p>
+        <p
+          >库存不足<span class="text-danger">{{ warningCount }}</span
+          >种</p
+        >
       </div>
     </div>
     <div class="h-[calc(100%-50px)] overflow-auto">
@@ -40,7 +43,9 @@
 
   const stockList = ref<Api.Dashboard.StockWarningItem[]>([])
 
-  const warningCount = computed(() => stockList.value.filter(item => item.currentStock <= item.minStock).length)
+  const warningCount = computed(
+    () => stockList.value.filter((item) => item.currentStock <= item.minStock).length
+  )
 
   const fetchData = async () => {
     try {

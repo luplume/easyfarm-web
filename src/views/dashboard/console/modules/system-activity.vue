@@ -16,7 +16,13 @@
           <div class="flex-c">
             <span
               class="w-2 h-2 rounded-full mr-3"
-              :class="item.type === 'farmer' ? 'bg-success' : item.type === 'product' ? 'bg-primary' : 'bg-warning'"
+              :class="
+                item.type === 'farmer'
+                  ? 'bg-success'
+                  : item.type === 'product'
+                    ? 'bg-primary'
+                    : 'bg-warning'
+              "
             ></span>
             <div>
               <p class="text-sm">{{ item.description }}</p>

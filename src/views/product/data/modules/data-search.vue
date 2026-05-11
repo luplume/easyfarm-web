@@ -83,7 +83,11 @@
 
   const loadProductList = async () => {
     try {
-      const result = await fetchGetProductList({ current: 1, size: 100, currentRole: getCurrentRole() })
+      const result = await fetchGetProductList({
+        current: 1,
+        size: 100,
+        currentRole: getCurrentRole()
+      })
       productList.value = result.records || []
     } catch (error) {
       console.error('加载商品列表失败:', error)

@@ -56,29 +56,29 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'TraceSearch' })
+  defineOptions({ name: 'TraceSearch' })
 
-interface Props {
-  modelValue: {
-    traceCode?: string
-    productName?: string
-    status?: number
-    auditStatus?: number
+  interface Props {
+    modelValue: {
+      traceCode?: string
+      productName?: string
+      status?: number
+      auditStatus?: number
+    }
   }
-}
 
-const props = defineProps<Props>()
+  const props = defineProps<Props>()
 
-const emit = defineEmits<{
-  search: [params: any]
-  reset: []
-}>()
+  const emit = defineEmits<{
+    search: [params: any]
+    reset: []
+  }>()
 
-const handleSearch = () => {
-  emit('search', { ...props.modelValue })
-}
+  const handleSearch = () => {
+    emit('search', { ...props.modelValue })
+  }
 
-const handleReset = () => {
-  emit('reset')
-}
+  const handleReset = () => {
+    emit('reset')
+  }
 </script>

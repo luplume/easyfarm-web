@@ -192,7 +192,13 @@
 <script setup lang="ts">
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
-  import { fetchCurrentShop, fetchToggleShopStatus, fetchCurrentShopStats, fetchHotProducts, fetchRecentOrders } from '@/api/shop'
+  import {
+    fetchCurrentShop,
+    fetchToggleShopStatus,
+    fetchCurrentShopStats,
+    fetchHotProducts,
+    fetchRecentOrders
+  } from '@/api/shop'
   import ShopEditDrawer from './modules/shop-edit-drawer.vue'
   import ShopCreateDrawer from './modules/shop-create-drawer.vue'
 

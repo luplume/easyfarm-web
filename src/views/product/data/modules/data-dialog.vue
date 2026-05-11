@@ -48,11 +48,7 @@
 
 <script setup lang="ts">
   import type { FormInstance, FormRules } from 'element-plus'
-  import {
-    fetchAddProductData,
-    fetchUpdateProductData,
-    fetchGetProductList
-  } from '@/api/product'
+  import { fetchAddProductData, fetchUpdateProductData, fetchGetProductList } from '@/api/product'
   import { useUserStore } from '@/store/modules/user'
   import { ROLE_CODE } from '@/utils/constants/role'
 
@@ -115,7 +111,11 @@
 
   const loadProductList = async () => {
     try {
-      const result = await fetchGetProductList({ current: 1, size: 100, currentRole: getCurrentRole() })
+      const result = await fetchGetProductList({
+        current: 1,
+        size: 100,
+        currentRole: getCurrentRole()
+      })
       productList.value = result.records || []
     } catch (error) {
       console.error('加载商品列表失败:', error)

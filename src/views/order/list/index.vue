@@ -71,9 +71,10 @@
 
   const userStore = useUserStore()
   const isFarmer = computed(() => userStore.info?.roles?.includes(ROLE_CODE.FARMER) ?? false)
-  const isAdmin = computed(() => 
-    (userStore.info?.roles?.includes(ROLE_CODE.SUPER_ADMIN) ?? false) || 
-    (userStore.info?.roles?.includes(ROLE_CODE.ADMIN) ?? false)
+  const isAdmin = computed(
+    () =>
+      (userStore.info?.roles?.includes(ROLE_CODE.SUPER_ADMIN) ?? false) ||
+      (userStore.info?.roles?.includes(ROLE_CODE.ADMIN) ?? false)
   )
 
   const searchForm = ref<{

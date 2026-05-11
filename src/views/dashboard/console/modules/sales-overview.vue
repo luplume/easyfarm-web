@@ -47,15 +47,19 @@
 
   const fetchData = async () => {
     try {
-      const trendData = isFarmer.value ? await fetchFarmerSalesTrend() : await fetchAdminSalesTrend()
+      const trendData = isFarmer.value
+        ? await fetchFarmerSalesTrend()
+        : await fetchAdminSalesTrend()
       if (trendData && Array.isArray(trendData)) {
-        xAxisData.value = trendData.map(item => formatMonth(item.month))
-        chartData.value = trendData.map(item => toNumber(item.amount))
+        xAxisData.value = trendData.map((item) => formatMonth(item.month))
+        chartData.value = trendData.map((item) => toNumber(item.amount))
       }
     } catch (error) {
       console.error('获取销售趋势数据失败:', error)
       xAxisData.value = ['1月', '2月', '3月', '4月', '5月', '6月']
-      chartData.value = isFarmer.value ? [8500, 9200, 7800, 11000, 13500, 15600] : [52000, 68000, 75000, 82000, 98000, 110000]
+      chartData.value = isFarmer.value
+        ? [8500, 9200, 7800, 11000, 13500, 15600]
+        : [52000, 68000, 75000, 82000, 98000, 110000]
     }
   }
 

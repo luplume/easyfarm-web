@@ -7,7 +7,8 @@
       </div>
     </div>
     <div class="h-[calc(100%-50px)] flex flex-col justify-start">
-      <div class="flex-cb h-14 border-b border-g-200 last:border-b-0"
+      <div
+        class="flex-cb h-14 border-b border-g-200 last:border-b-0"
         v-for="(item, index) in salesList"
         :key="index"
       >

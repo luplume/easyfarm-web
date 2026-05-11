@@ -1,19 +1,17 @@
 <template>
-  <ElDialog
-    v-model="visible"
-    title="商品审核"
-    width="600px"
-    align-center
-    @close="handleClose"
-  >
+  <ElDialog v-model="visible" title="商品审核" width="600px" align-center @close="handleClose">
     <ElDescriptions :column="2" border>
       <ElDescriptionsItem label="商品名称">{{ productData?.productName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="商品分类">{{ productData?.categoryName }}</ElDescriptionsItem>
       <ElDescriptionsItem label="农户名称">{{ productData?.farmerName }}</ElDescriptionsItem>
-      <ElDescriptionsItem label="商品价格">¥{{ productData?.price }}/{{ productData?.unit }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商品价格"
+        >¥{{ productData?.price }}/{{ productData?.unit }}</ElDescriptionsItem
+      >
       <ElDescriptionsItem label="库存数量">{{ productData?.stock }}</ElDescriptionsItem>
       <ElDescriptionsItem label="创建时间">{{ productData?.createdTime }}</ElDescriptionsItem>
-      <ElDescriptionsItem label="商品描述" :span="2">{{ productData?.description || '暂无描述' }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="商品描述" :span="2">{{
+        productData?.description || '暂无描述'
+      }}</ElDescriptionsItem>
       <ElDescriptionsItem label="商品图片" :span="2">
         <ElImage
           v-if="productData?.imageUrl"

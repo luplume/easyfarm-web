@@ -29,8 +29,8 @@
     try {
       const data = await fetchCategorySales()
       if (data && Array.isArray(data)) {
-        xAxisLabels.value = data.map(item => item.categoryName)
-        chartData.value = data.map(item => {
+        xAxisLabels.value = data.map((item) => item.categoryName)
+        chartData.value = data.map((item) => {
           const amount = item.salesAmount
           return typeof amount === 'string' ? parseFloat(amount) : Number(amount) || 0
         })

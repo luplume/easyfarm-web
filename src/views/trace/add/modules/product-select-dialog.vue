@@ -37,7 +37,12 @@
         </ElFormItem>
       </ElForm>
 
-      <div v-if="loading" v-loading="loading" element-loading-text="加载中..." style="min-height: 200px;">
+      <div
+        v-if="loading"
+        v-loading="loading"
+        element-loading-text="加载中..."
+        style="min-height: 200px"
+      >
       </div>
 
       <div v-else-if="productList.length === 0" class="empty-data">
@@ -59,7 +64,7 @@
                 <ElImage
                   :src="row.coverImage"
                   fit="cover"
-                  style="width: 50px; height: 50px; border-radius: 4px; margin-right: 12px;"
+                  style="width: 50px; height: 50px; border-radius: 4px; margin-right: 12px"
                 />
                 <div class="product-detail">
                   <div class="product-name">{{ row.productName }}</div>
@@ -70,9 +75,7 @@
           </ElTableColumn>
           <ElTableColumn prop="categoryName" label="分类" width="120" />
           <ElTableColumn label="价格" width="100">
-            <template #default="{ row }">
-              ¥{{ row.price }}
-            </template>
+            <template #default="{ row }"> ¥{{ row.price }} </template>
           </ElTableColumn>
           <ElTableColumn prop="stock" label="库存" width="80" />
           <ElTableColumn label="状态" width="80">
@@ -92,189 +95,187 @@
           layout="total, sizes, prev, pager, next, jumper"
           @size-change="handleSizeChange"
           @current-change="handlePageChange"
-          style="margin-top: 16px; justify-content: flex-end;"
+          style="margin-top: 16px; justify-content: flex-end"
         />
       </div>
     </div>
 
     <template #footer>
       <ElButton @click="handleClose">取消</ElButton>
-      <ElButton type="primary" @click="handleConfirm" :disabled="!selectedProduct">
-        确定
-      </ElButton>
+      <ElButton type="primary" @click="handleConfirm" :disabled="!selectedProduct"> 确定 </ElButton>
     </template>
   </ElDialog>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { fetchGetProductList, fetchGetCategoryTree } from '@/api/product'
-import type { ProductListItem } from '@/types/api/product'
+  import { ref, reactive, watch } from 'vue'
+  import { ElMessage } from 'element-plus'
+  import { fetchGetProductList, fetchGetCategoryTree } from '@/api/product'
+  import type { ProductListItem } from '@/types/api/product'
 
-interface Props {
-  modelValue: boolean
-}
-
-const props = defineProps<Props>()
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'select': [product: ProductListItem]
-}>()
-
-const visible = ref(props.modelValue)
-const loading = ref(false)
-const selectedProduct = ref<ProductListItem | null>(null)
-const productList = ref<ProductListItem[]>([])
-const categoryList = ref<any[]>([])
-
-const searchParams = reactive({
-  productName: '',
-  categoryId: undefined as number | undefined
-})
-
-const pagination = reactive({
-  current: 1,
-  size: 10,
-  total: 0
-})
-
-watch(
-  () => props.modelValue,
-  (val) => {
-    visible.value = val
-    if (val) {
-      loadProducts()
-      loadCategories()
-    }
-  },
-  { immediate: true }
-)
-
-watch(visible, (val) => {
-  emit('update:modelValue', val)
-})
-
-const loadCategories = async () => {
-  try {
-    const res = await fetchGetCategoryTree()
-    if (res) {
-      categoryList.value = res
-    }
-  } catch (error) {
-    console.error('加载分类失败:', error)
+  interface Props {
+    modelValue: boolean
   }
-}
 
-const loadProducts = async () => {
-  loading.value = true
-  
-  try {
-    const params = {
-      current: pagination.current,
-      size: pagination.size,
-      productName: searchParams.productName || undefined,
-      categoryId: searchParams.categoryId,
-      status: 1,
-      currentRole: 'FARMER'
-    }
-    
-    const res = await fetchGetProductList(params)
-    
-    if (res) {
-      const data = res
-      
-      if (data.records && Array.isArray(data.records)) {
-        productList.value = data.records
-        
-        if (data.total !== undefined) {
-          pagination.total = data.total
-        } else if (data.pages && data.size) {
-          pagination.total = data.pages * data.size
-        } else {
-          pagination.total = data.records.length
-        }
-      } else if (Array.isArray(data)) {
-        productList.value = data
-        pagination.total = data.length
+  const props = defineProps<Props>()
+  const emit = defineEmits<{
+    'update:modelValue': [value: boolean]
+    select: [product: ProductListItem]
+  }>()
+
+  const visible = ref(props.modelValue)
+  const loading = ref(false)
+  const selectedProduct = ref<ProductListItem | null>(null)
+  const productList = ref<ProductListItem[]>([])
+  const categoryList = ref<any[]>([])
+
+  const searchParams = reactive({
+    productName: '',
+    categoryId: undefined as number | undefined
+  })
+
+  const pagination = reactive({
+    current: 1,
+    size: 10,
+    total: 0
+  })
+
+  watch(
+    () => props.modelValue,
+    (val) => {
+      visible.value = val
+      if (val) {
+        loadProducts()
+        loadCategories()
       }
+    },
+    { immediate: true }
+  )
+
+  watch(visible, (val) => {
+    emit('update:modelValue', val)
+  })
+
+  const loadCategories = async () => {
+    try {
+      const res = await fetchGetCategoryTree()
+      if (res) {
+        categoryList.value = res
+      }
+    } catch (error) {
+      console.error('加载分类失败:', error)
     }
-  } catch (error) {
-    console.error('加载商品列表失败:', error)
-    ElMessage.error('加载商品列表失败')
-  } finally {
-    loading.value = false
   }
-}
 
-const handleSearch = () => {
-  pagination.current = 1
-  loadProducts()
-}
+  const loadProducts = async () => {
+    loading.value = true
 
-const handleReset = () => {
-  searchParams.productName = ''
-  searchParams.categoryId = undefined
-  pagination.current = 1
-  loadProducts()
-}
+    try {
+      const params = {
+        current: pagination.current,
+        size: pagination.size,
+        productName: searchParams.productName || undefined,
+        categoryId: searchParams.categoryId,
+        status: 1,
+        currentRole: 'FARMER'
+      }
 
-const handleSizeChange = (size: number) => {
-  pagination.size = size
-  loadProducts()
-}
+      const res = await fetchGetProductList(params)
 
-const handlePageChange = (page: number) => {
-  pagination.current = page
-  loadProducts()
-}
+      if (res) {
+        const data = res
 
-const handleCurrentChange = (row: ProductListItem | null) => {
-  selectedProduct.value = row
-}
+        if (data.records && Array.isArray(data.records)) {
+          productList.value = data.records
 
-const handleConfirm = () => {
-  if (!selectedProduct.value) {
-    ElMessage.warning('请选择一个商品')
-    return
+          if (data.total !== undefined) {
+            pagination.total = data.total
+          } else if (data.pages && data.size) {
+            pagination.total = data.pages * data.size
+          } else {
+            pagination.total = data.records.length
+          }
+        } else if (Array.isArray(data)) {
+          productList.value = data
+          pagination.total = data.length
+        }
+      }
+    } catch (error) {
+      console.error('加载商品列表失败:', error)
+      ElMessage.error('加载商品列表失败')
+    } finally {
+      loading.value = false
+    }
   }
-  emit('select', selectedProduct.value)
-  handleClose()
-}
 
-const handleClose = () => {
-  visible.value = false
-  selectedProduct.value = null
-}
+  const handleSearch = () => {
+    pagination.current = 1
+    loadProducts()
+  }
+
+  const handleReset = () => {
+    searchParams.productName = ''
+    searchParams.categoryId = undefined
+    pagination.current = 1
+    loadProducts()
+  }
+
+  const handleSizeChange = (size: number) => {
+    pagination.size = size
+    loadProducts()
+  }
+
+  const handlePageChange = (page: number) => {
+    pagination.current = page
+    loadProducts()
+  }
+
+  const handleCurrentChange = (row: ProductListItem | null) => {
+    selectedProduct.value = row
+  }
+
+  const handleConfirm = () => {
+    if (!selectedProduct.value) {
+      ElMessage.warning('请选择一个商品')
+      return
+    }
+    emit('select', selectedProduct.value)
+    handleClose()
+  }
+
+  const handleClose = () => {
+    visible.value = false
+    selectedProduct.value = null
+  }
 </script>
 
 <style scoped lang="scss">
-.product-select-dialog {
-  .search-form {
-    margin-bottom: 16px;
-  }
+  .product-select-dialog {
+    .search-form {
+      margin-bottom: 16px;
+    }
 
-  .product-info {
-    display: flex;
-    align-items: center;
+    .product-info {
+      display: flex;
+      align-items: center;
 
-    .product-detail {
-      flex: 1;
+      .product-detail {
+        flex: 1;
 
-      .product-name {
-        font-weight: 500;
-        margin-bottom: 4px;
-      }
+        .product-name {
+          font-weight: 500;
+          margin-bottom: 4px;
+        }
 
-      .product-code {
-        font-size: 12px;
-        color: #909399;
+        .product-code {
+          font-size: 12px;
+          color: #909399;
+        }
       }
     }
-  }
 
-  .empty-data {
-    padding: 40px 0;
+    .empty-data {
+      padding: 40px 0;
+    }
   }
-}
 </style>
