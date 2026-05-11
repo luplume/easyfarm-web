@@ -183,12 +183,17 @@
 
 <script setup lang="ts">
   import { ref, h } from 'vue'
+  import { useRouter } from 'vue-router'
   import { ElTag, ElButton, ElMessage } from 'element-plus'
+  import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
+  import ArtButtonMore, { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetTraceList, fetchAuditTrace, fetchGetTraceById } from '@/api/trace'
   import TraceAuditSearch from './modules/trace-audit-search.vue'
 
   defineOptions({ name: 'TraceAudit' })
+
+  const router = useRouter()
 
   type TraceListItem = Api.Trace.TraceListItem
   type TraceDetail = Api.Trace.TraceDetail
@@ -228,7 +233,7 @@
   }
 
   const handleView = (row: TraceListItem) => {
-    window.open(`/trace/detail/${row.id}`, '_blank')
+    router.push(`/trace/detail/${row.id}`)
   }
 
   const handleAudit = async (row: TraceListItem) => {
@@ -361,33 +366,52 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 200,
+          width: 120,
           fixed: 'right',
-          formatter: (row) =>
-            h('div', { class: 'flex items-center gap-2' }, [
-              h(
-                ElButton,
-                {
-                  type: 'primary',
-                  link: true,
-                  size: 'small',
+          formatter: (row) => {
+            const menuItems: ButtonMoreItem[] = [
+              {
+                key: 'view',
+                label: '查看',
+                icon: 'ri:eye-line'
+              }
+            ]
+
+            if (row.auditStatus === 0) {
+              menuItems.push({
+                key: 'audit',
+                label: '审核',
+                icon: 'ri:shield-check-line'
+              })
+            }
+
+            if (menuItems.length < 3) {
+              return h('div', { class: 'flex items-center gap-2' }, [
+                h(ArtButtonTable, {
+                  type: 'view',
                   onClick: () => handleView(row)
-                },
-                () => '查看'
-              ),
-              row.auditStatus === 0
-                ? h(
-                    ElButton,
-                    {
-                      type: 'success',
-                      link: true,
-                      size: 'small',
+                }),
+                row.auditStatus === 0
+                  ? h(ArtButtonTable, {
+                      type: 'edit',
+                      label: '审核',
                       onClick: () => handleAudit(row)
-                    },
-                    () => '审核'
-                  )
-                : null
-            ])
+                    })
+                  : null
+              ])
+            }
+
+            return h(ArtButtonMore, {
+              list: menuItems,
+              onClick: (item: ButtonMoreItem) => {
+                if (item.key === 'view') {
+                  handleView(row)
+                } else if (item.key === 'audit') {
+                  handleAudit(row)
+                }
+              }
+            })
+          }
         }
       ]
     }
