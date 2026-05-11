@@ -46,11 +46,8 @@ export function fetchSubmitTraceAudit(id: number) {
 }
 
 export function fetchAuditTrace(params: { id: number; auditStatus: number; auditRemark?: string }) {
-  return request.put({
-    url: `/api/traces/${params.id}/audit`,
-    params: {
-      auditStatus: params.auditStatus,
-      auditRemark: params.auditRemark
-    }
+  return request.post({
+    url: '/api/traces/audit',
+    params
   })
 }
