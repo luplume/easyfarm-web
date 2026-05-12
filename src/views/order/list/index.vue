@@ -380,7 +380,11 @@
           width: 100,
           formatter: (row) => {
             const config = getStatusConfig(row.status)
-            return h(ElTag, { type: config.type, style: config.style }, () => config.text)
+            return h(
+              ElTag,
+              { type: config.type || undefined, style: config.style },
+              () => config.text
+            )
           }
         },
         {

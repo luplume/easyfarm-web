@@ -17,8 +17,17 @@
 
   const attrs = useAttrs()
 
-  const bindAttrs = computed<{ class: string; style: string }>(() => ({
-    class: (attrs.class as string) || '',
-    style: (attrs.style as string) || ''
-  }))
+  const bindAttrs = computed(() => {
+    const result: Record<string, any> = {}
+
+    for (const [key, value] of Object.entries(attrs)) {
+      if (key === 'class' || key === 'style') {
+        result[key] = value
+      } else if (key.startsWith('on')) {
+        result[key] = value
+      }
+    }
+
+    return result
+  })
 </script>

@@ -3,14 +3,11 @@
   <div class="session-list h-full flex flex-col bg-[var(--default-bg-color)]">
     <!-- 搜索框 -->
     <div class="search-box px-4 border-b border-[var(--art-card-border)] h-16 flex items-center">
-      <ElInput
-        v-model="searchKeyword"
-        placeholder="搜索会话"
-        clearable
-        @input="handleSearch"
-      >
+      <ElInput v-model="searchKeyword" placeholder="搜索会话" clearable @input="handleSearch">
         <template #prefix>
-          <ElIcon><Search /></ElIcon>
+          <ElIcon>
+            <Search />
+          </ElIcon>
         </template>
       </ElInput>
     </div>
@@ -22,23 +19,32 @@
         :key="session.id"
         :class="[
           'session-item relative flex items-center gap-2.5 px-3 py-2.5 cursor-pointer transition-all',
-          currentSessionId === session.id ? 'session-item-active' : 'hover:bg-[var(--art-main-bg-color)]'
+          currentSessionId === session.id
+            ? 'session-item-active'
+            : 'hover:bg-[var(--art-main-bg-color)]'
         ]"
         @click="selectSession(session)"
       >
         <!-- 头像 -->
         <div class="relative shrink-0">
-          <ElAvatar :size="40" :src="session.avatar" />
+          <ElAvatar :size="40" :src="getSessionAvatar(session)" />
         </div>
 
         <!-- 会话信息 -->
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-medium text-sm truncate">{{ session.name }}</span>
-            <span class="text-xs text-g-500 shrink-0 ml-2">{{ session.lastMessageTime }}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-medium text-sm truncate">{{ session.targetName }}</span>
+              <ElTag v-if="session.targetType === 'ADMIN'" size="small" type="info">系统</ElTag>
+            </div>
+            <span class="text-xs text-g-500 shrink-0 ml-2">{{
+              formatTime(session.lastMessageTime)
+            }}</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-xs text-g-600 truncate">{{ session.lastMessage }}</span>
+            <span class="text-xs text-g-600 truncate">{{
+              formatLastMessage(session.lastMessage, session.lastMessageType)
+            }}</span>
             <ElBadge
               v-if="session.unreadCount > 0"
               :value="session.unreadCount"
@@ -49,12 +55,21 @@
         </div>
       </div>
 
+      <!-- 加载状态 -->
+      <div v-if="loading" class="flex items-center justify-center py-8">
+        <ElIcon class="is-loading" :size="24">
+          <Loading />
+        </ElIcon>
+      </div>
+
       <!-- 空状态 -->
       <div
-        v-if="filteredSessions.length === 0"
+        v-if="!loading && filteredSessions.length === 0"
         class="empty-state flex flex-col items-center justify-center h-full text-g-500"
       >
-        <ElIcon :size="48" class="mb-4"><ChatDotRound /></ElIcon>
+        <ElIcon :size="48" class="mb-4">
+          <ChatDotRound />
+        </ElIcon>
         <span class="text-sm">暂无会话</span>
       </div>
     </div>
@@ -62,23 +77,81 @@
 </template>
 
 <script setup lang="ts">
-  import { Search, ChatDotRound } from '@element-plus/icons-vue'
-  import type { Session } from '@/types/api/chat'
+  import { Search, ChatDotRound, Loading } from '@element-plus/icons-vue'
+  import type { SessionVO } from '@/types/api/chat'
+  import defaultAvatar from '@/assets/images/avatar/avatar.webp'
 
   defineOptions({ name: 'ArtSessionList' })
 
   interface Props {
-    sessions: Session[]
-    currentSessionId?: number | string | null
+    sessions: SessionVO[]
+    currentSessionId?: number | null
+    loading?: boolean
   }
 
-  const props = defineProps<Props>()
+  const props = withDefaults(defineProps<Props>(), {
+    loading: false
+  })
   const emit = defineEmits<{
-    select: [session: Session]
+    select: [session: SessionVO]
   }>()
 
   const searchKeyword = ref('')
-  const filteredSessions = ref<Session[]>([...props.sessions])
+  const filteredSessions = ref<SessionVO[]>([...props.sessions])
+
+  function getSessionAvatar(session: SessionVO): string {
+    if (session.targetAvatar) {
+      if (
+        session.targetAvatar.startsWith('http://') ||
+        session.targetAvatar.startsWith('https://')
+      ) {
+        return session.targetAvatar
+      }
+      if (session.targetAvatar.startsWith('/')) {
+        return session.targetAvatar
+      }
+      return `/${session.targetAvatar}`
+    }
+    return defaultAvatar
+  }
+
+  function formatTime(timeStr: string): string {
+    if (!timeStr) return ''
+    const date = new Date(timeStr)
+    const now = new Date()
+    const diff = now.getTime() - date.getTime()
+    const oneDay = 24 * 60 * 60 * 1000
+
+    if (diff < oneDay && now.getDate() === date.getDate()) {
+      return `${padZero(date.getHours())}:${padZero(date.getMinutes())}`
+    } else if (diff < 2 * oneDay) {
+      return '昨天'
+    } else if (diff < 7 * oneDay) {
+      const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+      return days[date.getDay()]
+    } else {
+      return `${date.getMonth() + 1}月${date.getDate()}日`
+    }
+  }
+
+  function padZero(n: number): string {
+    return n < 10 ? `0${n}` : `${n}`
+  }
+
+  function formatLastMessage(message: string, msgType?: number): string {
+    if (!message) return '暂无消息'
+
+    switch (msgType) {
+      case 2:
+        return '[图片]'
+      case 3:
+        return '[商品]'
+      case 4:
+        return '[订单]'
+      default:
+        return message
+    }
+  }
 
   const handleSearch = (): void => {
     const keyword = searchKeyword.value.trim().toLowerCase()
@@ -87,11 +160,11 @@
       return
     }
     filteredSessions.value = props.sessions.filter((session) =>
-      session.name.toLowerCase().includes(keyword)
+      session.targetName.toLowerCase().includes(keyword)
     )
   }
 
-  const selectSession = (session: Session): void => {
+  const selectSession = (session: SessionVO): void => {
     emit('select', session)
   }
 

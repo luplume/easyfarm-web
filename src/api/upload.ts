@@ -67,3 +67,10 @@ export function fetchDeleteFile(params: DeleteFileParams) {
     params: { fileUrl: params.fileUrl }
   })
 }
+
+export function uploadImage(formData: FormData) {
+  return request.post<FileUploadResult>({
+    url: '/api/upload/image',
+    params: formData
+  })
+}

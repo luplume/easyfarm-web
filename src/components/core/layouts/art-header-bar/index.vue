@@ -126,7 +126,10 @@
           class="chat-button relative"
           @click="openChat"
         >
-          <div class="breathing-dot absolute top-2 right-2 size-1.5 !bg-success rounded-full"></div>
+          <div
+            v-if="chatUnreadCount > 0"
+            class="breathing-dot absolute top-2 right-2 size-1.5 !bg-success rounded-full"
+          ></div>
         </ArtIconButton>
 
         <!-- 设置按钮 -->
@@ -222,6 +225,8 @@
   const showNotice = ref(false)
   const notice = ref(null)
 
+  const chatUnreadCount = ref(0)
+
   // 菜单类型判断
   const isLeftMenu = computed(() => menuType.value === MenuTypeEnum.LEFT)
   const isDualMenu = computed(() => menuType.value === MenuTypeEnum.DUAL_MENU)
@@ -233,10 +238,14 @@
   onMounted(() => {
     initLanguage()
     document.addEventListener('click', bodyCloseNotice)
+    mittBus.on('chatUnreadCount', (count: number) => {
+      chatUnreadCount.value = count
+    })
   })
 
   onUnmounted(() => {
     document.removeEventListener('click', bodyCloseNotice)
+    mittBus.off('chatUnreadCount')
   })
 
   /**

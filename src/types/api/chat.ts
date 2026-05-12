@@ -3,38 +3,70 @@
  */
 
 /**
- * 会话类型
+ * 会话VO
  */
-export interface Session {
-  id: number | string
-  name: string
-  avatar: string
+export interface SessionVO {
+  id: number
+  targetId: number
+  targetType: string
+  targetName: string
+  targetAvatar: string
   lastMessage: string
+  lastMessageType?: number
   lastMessageTime: string
   unreadCount: number
-  isOnline: boolean
-  type: 'single' | 'group'
+  pendingOrderCount?: number
+  createdTime: string
 }
 
 /**
- * 聊天消息类型
+ * 消息VO
  */
-export interface ChatMessage {
-  id: number | string
-  sessionId: number | string
-  sender: string
-  senderId: number | string
+export interface MessageVO {
+  id: number
+  sessionId: number
+  senderId: number
+  senderType: string
+  senderName: string
+  senderAvatar: string
+  receiverId: number
+  receiverType: string
   content: string
-  time: string
-  isMe: boolean
-  avatar: string
-  type?: 'text' | 'image' | 'file'
+  msgType: number
+  extraData: string
+  status: number
+  isSelf: boolean
+  createdTime: string
 }
 
 /**
- * 会话列表查询参数
+ * 发送消息请求
  */
-export interface SessionQuery {
-  keyword?: string
-  type?: 'single' | 'group' | 'all'
+export interface SendMessageReq {
+  receiverId: number
+  receiverType: string
+  content: string
+  msgType?: number
+  extraData?: string
+  senderType?: string
+}
+
+/**
+ * 会话查询请求
+ */
+export interface SessionQueryReq {
+  current?: number
+  size?: number
+  currentIdentityType?: string
+}
+
+/**
+ * 分页数据
+ */
+export interface PaginatedData<T> {
+  records: T[]
+  total: number
+  size: number
+  current: number
+  pages: number
 }
