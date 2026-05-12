@@ -1,86 +1,120 @@
 <!-- 系统聊天窗口 -->
 <template>
   <div>
-    <ElDrawer v-model="isDrawerVisible" :size="isMobile ? '100%' : '480px'" :with-header="false">
-      <div class="mb-5 flex-cb">
-        <div>
-          <span class="text-base font-medium">Art Bot</span>
-          <div class="mt-1.5 flex-c gap-1">
-            <div
-              class="h-2 w-2 rounded-full"
-              :class="isOnline ? 'bg-success/100' : 'bg-danger/100'"
-            ></div>
-            <span class="text-xs text-g-600">{{ isOnline ? '在线' : '离线' }}</span>
-          </div>
-        </div>
-        <div>
-          <ElIcon class="c-p" :size="20" @click="closeChat">
-            <Close />
-          </ElIcon>
-        </div>
-      </div>
-      <div class="flex h-[calc(100%-70px)] flex-col">
-        <!-- 聊天消息区域 -->
+    <ElDrawer v-model="isDrawerVisible" :size="isMobile ? '100%' : '800px'" :with-header="false">
+      <div class="chat-container h-full flex">
+        <!-- 左侧会话列表 -->
         <div
-          class="flex-1 overflow-y-auto border-t-d px-4 py-7.5 [&::-webkit-scrollbar]:!w-1"
-          ref="messageContainer"
+          :class="[
+            'session-list-wrapper border-r border-[var(--art-card-border)] transition-all',
+            isMobile && !showChatWindow ? 'w-full' : '',
+            isMobile && showChatWindow ? 'w-0 overflow-hidden' : '',
+            !isMobile ? 'w-72' : ''
+          ]"
         >
-          <template v-for="(message, index) in messages" :key="index">
+          <ArtSessionList
+            :sessions="sessions"
+            :current-session-id="currentSession?.id"
+            @select="handleSelectSession"
+          />
+        </div>
+
+        <!-- 右侧聊天窗口 -->
+        <div
+          :class="[
+            'chat-window-wrapper flex-1 flex flex-col transition-all',
+            isMobile && !showChatWindow ? 'w-0 overflow-hidden' : '',
+            isMobile && showChatWindow ? 'w-full' : ''
+          ]"
+        >
+          <template v-if="currentSession">
+            <!-- 聊天头部 -->
+            <div class="chat-header flex items-center justify-between px-4 border-b border-[var(--art-card-border)] h-16">
+              <div class="flex items-center gap-3">
+                <ElIcon
+                  v-if="isMobile"
+                  class="cursor-pointer text-lg"
+                  @click="handleBackToList"
+                >
+                  <ArrowLeft />
+                </ElIcon>
+                <div class="font-medium text-base">{{ currentSession.name }}</div>
+              </div>
+              <ElIcon class="cursor-pointer text-lg" @click="closeChat">
+                <Close />
+              </ElIcon>
+            </div>
+
+            <!-- 聊天消息区域 -->
             <div
-              :class="[
-                'mb-7.5 flex w-full items-start gap-2',
-                message.isMe ? 'flex-row-reverse' : 'flex-row'
-              ]"
+              class="chat-messages flex-1 overflow-y-auto p-4"
+              ref="messageContainer"
             >
-              <ElAvatar :size="32" :src="message.avatar" class="shrink-0" />
-              <div
-                :class="['flex max-w-[70%] flex-col', message.isMe ? 'items-end' : 'items-start']"
-              >
+              <template v-for="(message, index) in currentMessages" :key="index">
                 <div
                   :class="[
-                    'mb-1 flex gap-2 text-xs',
+                    'mb-6 flex w-full items-start gap-2',
                     message.isMe ? 'flex-row-reverse' : 'flex-row'
                   ]"
                 >
-                  <span class="font-medium">{{ message.sender }}</span>
-                  <span class="text-g-600">{{ message.time }}</span>
+                  <ElAvatar :size="32" :src="message.avatar" class="shrink-0" />
+                  <div
+                    :class="['flex max-w-[70%] flex-col', message.isMe ? 'items-end' : 'items-start']"
+                  >
+                    <div
+                      :class="[
+                        'mb-1 flex gap-2 text-xs',
+                        message.isMe ? 'flex-row-reverse' : 'flex-row'
+                      ]"
+                    >
+                      <span class="font-medium">{{ message.sender }}</span>
+                      <span class="text-g-600">{{ message.time }}</span>
+                    </div>
+                    <div
+                      :class="[
+                        'rounded-md px-3.5 py-2.5 text-sm leading-relaxed',
+                        message.isMe
+                          ? 'bg-theme/15 text-g-900'
+                          : 'bg-g-100 dark:bg-g-800 text-g-900 dark:text-g-100'
+                      ]"
+                    >
+                      {{ message.content }}
+                    </div>
+                  </div>
                 </div>
-                <div
-                  :class="[
-                    'rounded-md px-3.5 py-2.5 text-sm leading-[1.4] text-g-900',
-                    message.isMe ? 'message-right bg-theme/15' : 'message-left bg-g-300/50'
-                  ]"
-                  >{{ message.content }}</div
-                >
+              </template>
+            </div>
+
+            <!-- 聊天输入区域 -->
+            <div class="chat-input p-4 border-t border-[var(--art-card-border)]">
+              <ElInput
+                v-model="messageText"
+                type="textarea"
+                :rows="3"
+                placeholder="输入消息"
+                resize="none"
+                @keyup.enter.prevent="sendMessage"
+              />
+              <div class="flex items-center justify-between mt-3">
+                <div class="flex items-center gap-4">
+                  <ArtSvgIcon icon="ri:image-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
+                  <ArtSvgIcon icon="ri:emotion-happy-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
+                  <ArtSvgIcon icon="ri:attachment-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
+                </div>
+                <ElButton type="primary" @click="sendMessage" v-ripple class="min-w-20">
+                  发送
+                </ElButton>
               </div>
             </div>
           </template>
-        </div>
 
-        <!-- 聊天输入区域 -->
-        <div class="px-4 pt-4">
-          <ElInput
-            v-model="messageText"
-            type="textarea"
-            :rows="3"
-            placeholder="输入消息"
-            resize="none"
-            @keyup.enter.prevent="sendMessage"
+          <!-- 未选择会话时的提示 -->
+          <div
+            v-else
+            class="flex flex-col items-center justify-center h-full text-g-500"
           >
-            <template #append>
-              <div class="flex gap-2 py-2">
-                <ElButton :icon="Paperclip" circle plain />
-                <ElButton :icon="Picture" circle plain />
-                <ElButton type="primary" @click="sendMessage" v-ripple>发送</ElButton>
-              </div>
-            </template>
-          </ElInput>
-          <div class="mt-3 flex-cb">
-            <div class="flex-c">
-              <ArtSvgIcon icon="ri:image-line" class="mr-5 c-p text-g-600 text-lg" />
-              <ArtSvgIcon icon="ri:emotion-happy-line" class="mr-5 c-p text-g-600 text-lg" />
-            </div>
-            <ElButton type="primary" @click="sendMessage" v-ripple class="min-w-20">发送</ElButton>
+            <ElIcon :size="64" class="mb-4"><ChatDotRound /></ElIcon>
+            <span class="text-base">选择一个会话开始聊天</span>
           </div>
         </div>
       </div>
@@ -89,121 +123,197 @@
 </template>
 
 <script setup lang="ts">
-  import { Picture, Paperclip, Close } from '@element-plus/icons-vue'
+  import { ArrowLeft, Close, ChatDotRound } from '@element-plus/icons-vue'
   import { mittBus } from '@/utils/sys'
+  import type { Session, ChatMessage } from '@/types/api/chat'
+  import ArtSessionList from './ArtSessionList.vue'
   import meAvatar from '@/assets/images/avatar/avatar5.webp'
   import aiAvatar from '@/assets/images/avatar/avatar10.webp'
+  import avatar1 from '@/assets/images/avatar/avatar1.webp'
+  import avatar2 from '@/assets/images/avatar/avatar2.webp'
+  import avatar3 from '@/assets/images/avatar/avatar3.webp'
 
   defineOptions({ name: 'ArtChatWindow' })
 
-  // 类型定义
-  interface ChatMessage {
-    id: number
-    sender: string
-    content: string
-    time: string
-    isMe: boolean
-    avatar: string
-  }
-
-  // 常量定义
   const MOBILE_BREAKPOINT = 640
   const SCROLL_DELAY = 100
-  const BOT_NAME = 'Art Bot'
-  const USER_NAME = 'Ricky'
 
-  // 响应式布局
   const { width } = useWindowSize()
   const isMobile = computed(() => width.value < MOBILE_BREAKPOINT)
 
-  // 组件状态
   const isDrawerVisible = ref(false)
-  const isOnline = ref(true)
-
-  // 消息相关状态
   const messageText = ref('')
-  const messageId = ref(10)
   const messageContainer = ref<HTMLElement | null>(null)
+  const currentSession = ref<Session | null>(null)
+  const showChatWindow = ref(false)
 
-  // 初始化聊天消息数据
-  const initializeMessages = (): ChatMessage[] => [
+  const initializeSessions = (): Session[] => [
     {
       id: 1,
-      sender: BOT_NAME,
-      content: '你好！我是你的AI助手，有什么我可以帮你的吗？',
-      time: '10:00',
-      isMe: false,
-      avatar: aiAvatar
+      name: 'Art Bot',
+      avatar: aiAvatar,
+      lastMessage: '不客气，有任何问题随时联系我。',
+      lastMessageTime: '10:11',
+      unreadCount: 0,
+      isOnline: true,
+      type: 'single'
     },
     {
       id: 2,
-      sender: USER_NAME,
-      content: '我想了解一下系统的使用方法。',
-      time: '10:01',
-      isMe: true,
-      avatar: meAvatar
+      name: '技术支持',
+      avatar: avatar1,
+      lastMessage: '您好，有什么可以帮助您的吗？',
+      lastMessageTime: '09:30',
+      unreadCount: 2,
+      isOnline: true,
+      type: 'single'
     },
     {
       id: 3,
-      sender: BOT_NAME,
-      content: '好的，我来为您介绍系统的主要功能。首先，您可以通过左侧菜单访问不同的功能模块...',
-      time: '10:02',
-      isMe: false,
-      avatar: aiAvatar
+      name: '产品经理',
+      avatar: avatar2,
+      lastMessage: '新功能已经上线了',
+      lastMessageTime: '昨天',
+      unreadCount: 0,
+      isOnline: false,
+      type: 'single'
     },
     {
       id: 4,
-      sender: USER_NAME,
-      content: '听起来很不错，能具体讲讲数据分析部分吗？',
-      time: '10:05',
-      isMe: true,
-      avatar: meAvatar
-    },
-    {
-      id: 5,
-      sender: BOT_NAME,
-      content: '当然可以。数据分析模块可以帮助您实时监控关键指标，并生成详细的报表...',
-      time: '10:06',
-      isMe: false,
-      avatar: aiAvatar
-    },
-    {
-      id: 6,
-      sender: USER_NAME,
-      content: '太好了，那我如何开始使用呢？',
-      time: '10:08',
-      isMe: true,
-      avatar: meAvatar
-    },
-    {
-      id: 7,
-      sender: BOT_NAME,
-      content: '您可以先创建一个项目，然后在项目中添加相关的数据源，系统会自动进行分析。',
-      time: '10:09',
-      isMe: false,
-      avatar: aiAvatar
-    },
-    {
-      id: 8,
-      sender: USER_NAME,
-      content: '明白了，谢谢你的帮助！',
-      time: '10:10',
-      isMe: true,
-      avatar: meAvatar
-    },
-    {
-      id: 9,
-      sender: BOT_NAME,
-      content: '不客气，有任何问题随时联系我。',
-      time: '10:11',
-      isMe: false,
-      avatar: aiAvatar
+      name: '开发团队',
+      avatar: avatar3,
+      lastMessage: '代码已提交',
+      lastMessageTime: '前天',
+      unreadCount: 5,
+      isOnline: true,
+      type: 'group'
     }
   ]
 
-  const messages = ref<ChatMessage[]>(initializeMessages())
+  const sessions = ref<Session[]>(initializeSessions())
 
-  // 工具函数
+  const messagesMap = ref<Map<number | string, ChatMessage[]>>(new Map())
+
+  const initializeMessages = (): void => {
+    messagesMap.value.set(1, [
+      {
+        id: 1,
+        sessionId: 1,
+        sender: 'Art Bot',
+        senderId: 'bot',
+        content: '你好！我是你的AI助手，有什么我可以帮你的吗？',
+        time: '10:00',
+        isMe: false,
+        avatar: aiAvatar,
+        type: 'text'
+      },
+      {
+        id: 2,
+        sessionId: 1,
+        sender: '我',
+        senderId: 'me',
+        content: '我想了解一下系统的使用方法。',
+        time: '10:01',
+        isMe: true,
+        avatar: meAvatar,
+        type: 'text'
+      },
+      {
+        id: 3,
+        sessionId: 1,
+        sender: 'Art Bot',
+        senderId: 'bot',
+        content: '好的，我来为您介绍系统的主要功能。首先，您可以通过左侧菜单访问不同的功能模块...',
+        time: '10:02',
+        isMe: false,
+        avatar: aiAvatar,
+        type: 'text'
+      },
+      {
+        id: 4,
+        sessionId: 1,
+        sender: '我',
+        senderId: 'me',
+        content: '听起来很不错，能具体讲讲数据分析部分吗？',
+        time: '10:05',
+        isMe: true,
+        avatar: meAvatar,
+        type: 'text'
+      },
+      {
+        id: 5,
+        sessionId: 1,
+        sender: 'Art Bot',
+        senderId: 'bot',
+        content: '当然可以。数据分析模块可以帮助您实时监控关键指标，并生成详细的报表...',
+        time: '10:06',
+        isMe: false,
+        avatar: aiAvatar,
+        type: 'text'
+      }
+    ])
+
+    messagesMap.value.set(2, [
+      {
+        id: 1,
+        sessionId: 2,
+        sender: '技术支持',
+        senderId: 'support',
+        content: '您好，欢迎联系技术支持！',
+        time: '09:25',
+        isMe: false,
+        avatar: avatar1,
+        type: 'text'
+      },
+      {
+        id: 2,
+        sessionId: 2,
+        sender: '技术支持',
+        senderId: 'support',
+        content: '您好，有什么可以帮助您的吗？',
+        time: '09:30',
+        isMe: false,
+        avatar: avatar1,
+        type: 'text'
+      }
+    ])
+
+    messagesMap.value.set(3, [
+      {
+        id: 1,
+        sessionId: 3,
+        sender: '产品经理',
+        senderId: 'pm',
+        content: '新功能已经上线了，请查看',
+        time: '昨天',
+        isMe: false,
+        avatar: avatar2,
+        type: 'text'
+      }
+    ])
+
+    messagesMap.value.set(4, [
+      {
+        id: 1,
+        sessionId: 4,
+        sender: '开发团队',
+        senderId: 'team',
+        content: '代码已提交，请review',
+        time: '前天',
+        isMe: false,
+        avatar: avatar3,
+        type: 'text'
+      }
+    ])
+  }
+
+  initializeMessages()
+
+  const currentMessages = computed<ChatMessage[]>(() => {
+    if (!currentSession.value) return []
+    return messagesMap.value.get(currentSession.value.id) || []
+  })
+
   const formatCurrentTime = (): string => {
     return new Date().toLocaleTimeString([], {
       hour: '2-digit',
@@ -221,36 +331,68 @@
     })
   }
 
-  // 消息处理方法
   const sendMessage = (): void => {
     const text = messageText.value.trim()
-    if (!text) return
+    if (!text || !currentSession.value) return
 
     const newMessage: ChatMessage = {
-      id: messageId.value++,
-      sender: USER_NAME,
+      id: Date.now(),
+      sessionId: currentSession.value.id,
+      sender: '我',
+      senderId: 'me',
       content: text,
       time: formatCurrentTime(),
       isMe: true,
-      avatar: meAvatar
+      avatar: meAvatar,
+      type: 'text'
     }
 
-    messages.value.push(newMessage)
+    const messages = messagesMap.value.get(currentSession.value.id) || []
+    messages.push(newMessage)
+    messagesMap.value.set(currentSession.value.id, messages)
+
+    const sessionIndex = sessions.value.findIndex((s) => s.id === currentSession.value!.id)
+    if (sessionIndex !== -1) {
+      sessions.value[sessionIndex].lastMessage = text
+      sessions.value[sessionIndex].lastMessageTime = formatCurrentTime()
+    }
+
     messageText.value = ''
     scrollToBottom()
   }
 
-  // 聊天窗口控制方法
+  const handleSelectSession = (session: Session): void => {
+    currentSession.value = session
+
+    const sessionIndex = sessions.value.findIndex((s) => s.id === session.id)
+    if (sessionIndex !== -1) {
+      sessions.value[sessionIndex].unreadCount = 0
+    }
+
+    if (isMobile.value) {
+      showChatWindow.value = true
+    }
+
+    scrollToBottom()
+  }
+
+  const handleBackToList = (): void => {
+    showChatWindow.value = false
+  }
+
   const openChat = (): void => {
     isDrawerVisible.value = true
+    if (!currentSession.value && sessions.value.length > 0) {
+      currentSession.value = sessions.value[0]
+    }
     scrollToBottom()
   }
 
   const closeChat = (): void => {
     isDrawerVisible.value = false
+    showChatWindow.value = false
   }
 
-  // 生命周期
   onMounted(() => {
     scrollToBottom()
     mittBus.on('openChat', openChat)
@@ -260,3 +402,23 @@
     mittBus.off('openChat', openChat)
   })
 </script>
+
+<style lang="scss" scoped>
+  .chat-container {
+    .session-list-wrapper {
+      background-color: var(--default-bg-color);
+    }
+
+    .chat-window-wrapper {
+      background-color: var(--default-bg-color);
+    }
+
+    .chat-messages {
+      &:empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+</style>
