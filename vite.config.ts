@@ -34,6 +34,11 @@ export default ({ mode }: { mode: string }) => {
         '/uploads': {
           target: VITE_API_PROXY_URL,
           changeOrigin: true
+        },
+        '/ws': {
+          target: VITE_API_PROXY_URL,
+          ws: true,
+          changeOrigin: true
         }
       },
       host: true

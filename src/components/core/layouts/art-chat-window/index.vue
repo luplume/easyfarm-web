@@ -13,9 +13,9 @@
           ]"
         >
           <ArtSessionList
-            :sessions="sessions"
-            :current-session-id="currentSession?.id"
-            :loading="sessionLoading"
+            :sessions="chatStore.sessions"
+            :current-session-id="chatStore.currentSession?.id"
+            :loading="chatStore.sessionLoading"
             @select="handleSelectSession"
           />
         </div>
@@ -28,19 +28,28 @@
             isMobile && showChatWindow ? 'w-full' : ''
           ]"
         >
-          <template v-if="currentSession">
+          <template v-if="chatStore.currentSession">
             <!-- 聊天头部 -->
-            <div
-              class="chat-header flex items-center justify-between px-4 border-b border-[var(--art-card-border)] h-16"
-            >
+            <div class="chat-header flex items-center justify-between px-4 border-b border-[var(--art-card-border)] h-16">
               <div class="flex items-center gap-3">
-                <ElIcon v-if="isMobile" class="cursor-pointer text-lg" @click="handleBackToList">
+                <ElIcon
+                  v-if="isMobile"
+                  class="cursor-pointer text-lg"
+                  @click="handleBackToList"
+                >
                   <ArrowLeft />
                 </ElIcon>
-                <div class="font-medium text-base">{{ currentSession.targetName }}</div>
-                <ElTag v-if="currentSession.targetType === 'ADMIN'" size="small" type="info"
-                  >系统</ElTag
-                >
+                <div class="font-medium text-base">{{ chatStore.currentSession.targetName }}</div>
+                <ElTag v-if="chatStore.currentSession.targetType === 'ADMIN'" size="small" type="info">系统</ElTag>
+                <div
+                  :class="[
+                    'ws-status-dot',
+                    connectionStatus === 'connected' ? 'ws-status-connected' : '',
+                    connectionStatus === 'connecting' || connectionStatus === 'reconnecting' ? 'ws-status-connecting' : '',
+                    connectionStatus === 'disconnected' ? 'ws-status-disconnected' : ''
+                  ]"
+                  :title="wsStatusText"
+                />
               </div>
               <ElIcon class="cursor-pointer text-lg" @click="closeChat">
                 <Close />
@@ -53,13 +62,13 @@
               ref="messageContainer"
               @scroll="onMessageScroll"
             >
-              <div v-if="messageHasMore" class="load-more-tip">
-                <ElButton type="primary" link :loading="messageLoading" @click="loadMoreMessages">
+              <div v-if="chatStore.messageHasMore" class="load-more-tip">
+                <ElButton type="primary" link :loading="chatStore.messageLoading" @click="loadMoreMessages">
                   加载更早消息
                 </ElButton>
               </div>
 
-              <template v-for="(message, index) in currentMessages" :key="message.id">
+              <template v-for="(message, index) in chatStore.currentMessages" :key="message.id">
                 <div v-if="shouldShowTime(index)" class="msg-time">
                   {{ formatMsgTime(message.createdTime) }}
                 </div>
@@ -72,10 +81,7 @@
                 >
                   <ElAvatar :size="36" :src="getMsgAvatar(message)" class="shrink-0" />
                   <div
-                    :class="[
-                      'flex max-w-[70%] flex-col',
-                      message.isSelf ? 'items-end' : 'items-start'
-                    ]"
+                    :class="['flex max-w-[70%] flex-col', message.isSelf ? 'items-end' : 'items-start']"
                   >
                     <div
                       :class="[
@@ -86,7 +92,7 @@
                       <span class="font-medium">{{ message.senderName }}</span>
                       <span class="text-g-600">{{ formatTime(message.createdTime) }}</span>
                     </div>
-
+                    
                     <template v-if="message.status === 0">
                       <div class="msg-bubble recalled">
                         <span class="msg-text">消息已撤回</span>
@@ -94,7 +100,10 @@
                     </template>
                     <template v-else-if="message.msgType === 1">
                       <div
-                        :class="['msg-bubble', message.isSelf ? 'right' : 'left']"
+                        :class="[
+                          'msg-bubble',
+                          message.isSelf ? 'right' : 'left'
+                        ]"
                         @contextmenu.prevent="(e: MouseEvent) => onMsgRightClick(e, message)"
                       >
                         <span class="msg-text">{{ message.content }}</span>
@@ -121,13 +130,8 @@
                           />
                           <div class="card-msg-detail">
                             <div class="card-msg-product-top">
-                              <span class="card-msg-name">{{
-                                parseExtraData(message.extraData).name || message.content
-                              }}</span>
-                              <span
-                                v-if="parseExtraData(message.extraData).price"
-                                class="card-msg-order-price"
-                              >
+                              <span class="card-msg-name">{{ parseExtraData(message.extraData).name || message.content }}</span>
+                              <span v-if="parseExtraData(message.extraData).price" class="card-msg-order-price">
                                 ¥{{ parseExtraData(message.extraData).price }}
                               </span>
                             </div>
@@ -141,13 +145,8 @@
                     <template v-else-if="message.msgType === 4">
                       <div class="card-msg card-msg-order" @click="onCardClick(message)">
                         <div class="card-msg-header">
-                          <span class="card-msg-order-no"
-                            >订单号: {{ parseExtraData(message.extraData).orderNo || '' }}</span
-                          >
-                          <span
-                            v-if="parseExtraData(message.extraData).createdTime"
-                            class="card-msg-time"
-                          >
+                          <span class="card-msg-order-no">订单号: {{ parseExtraData(message.extraData).orderNo || '' }}</span>
+                          <span v-if="parseExtraData(message.extraData).createdTime" class="card-msg-time">
                             {{ formatDateTime(parseExtraData(message.extraData).createdTime) }}
                           </span>
                         </div>
@@ -159,22 +158,21 @@
                           />
                           <div class="card-msg-order-info">
                             <div class="card-msg-order-top">
-                              <span class="card-msg-order-name">{{
-                                getOrderFirstName(message)
-                              }}</span>
-                              <span class="card-msg-order-price"
-                                >¥{{ parseExtraData(message.extraData).totalAmount }}</span
-                              >
+                              <span class="card-msg-order-name">{{ getOrderFirstName(message) }}</span>
+                              <span class="card-msg-order-price">¥{{ parseExtraData(message.extraData).totalAmount }}</span>
                             </div>
-                            <div class="card-msg-order-count"
-                              >共{{ getOrderTotalCount(message) }}件商品</div
-                            >
+                            <div class="card-msg-order-count">共{{ getOrderTotalCount(message) }}件商品</div>
                           </div>
                         </div>
                       </div>
                     </template>
                     <template v-else>
-                      <div :class="['msg-bubble', message.isSelf ? 'right' : 'left']">
+                      <div
+                        :class="[
+                          'msg-bubble',
+                          message.isSelf ? 'right' : 'left'
+                        ]"
+                      >
                         <span class="msg-text">{{ message.content }}</span>
                       </div>
                     </template>
@@ -201,34 +199,22 @@
                     accept="image/*"
                     class="inline-flex"
                   >
-                    <ArtSvgIcon
-                      icon="ri:image-line"
-                      class="cursor-pointer text-g-600 text-lg hover:text-theme"
-                    />
+                    <ArtSvgIcon icon="ri:image-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
                   </ElUpload>
-                  <ArtSvgIcon
-                    icon="ri:emotion-happy-line"
-                    class="cursor-pointer text-g-600 text-lg hover:text-theme"
-                  />
+                  <ArtSvgIcon icon="ri:emotion-happy-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
                   <ElDivider direction="vertical" />
-                  <ArtSvgIcon
-                    icon="ri:shopping-bag-line"
-                    class="cursor-pointer text-g-600 text-lg hover:text-theme"
+                  <ArtSvgIcon 
+                    icon="ri:shopping-bag-line" 
+                    class="cursor-pointer text-g-600 text-lg hover:text-theme" 
                     @click="openProductPicker"
                   />
-                  <ArtSvgIcon
-                    icon="ri:file-list-3-line"
+                  <ArtSvgIcon 
+                    icon="ri:file-list-3-line" 
                     class="cursor-pointer text-g-600 text-lg hover:text-theme"
                     @click="openOrderPicker"
                   />
                 </div>
-                <ElButton
-                  type="primary"
-                  @click="handleSendMessage"
-                  v-ripple
-                  class="min-w-20"
-                  :loading="sending"
-                >
+                <ElButton type="primary" @click="handleSendMessage" v-ripple class="min-w-20" :loading="chatStore.sending">
                   发送
                 </ElButton>
               </div>
@@ -236,10 +222,11 @@
           </template>
 
           <!-- 未选择会话时的提示 -->
-          <div v-else class="flex flex-col items-center justify-center h-full text-g-500">
-            <ElIcon :size="64" class="mb-4">
-              <ChatDotRound />
-            </ElIcon>
+          <div
+            v-else
+            class="flex flex-col items-center justify-center h-full text-g-500"
+          >
+            <ElIcon :size="64" class="mb-4"><ChatDotRound /></ElIcon>
             <span class="text-base">选择一个会话开始聊天</span>
           </div>
         </div>
@@ -262,34 +249,13 @@
     </ElDropdown>
 
     <!-- 商品选择对话框 -->
-    <ElDialog
-      v-model="showProductDialog"
-      title="选择商品"
-      width="600px"
-      destroy-on-close
-      append-to-body
-    >
-      <ElInput
-        v-model="productSearchKeyword"
-        placeholder="搜索商品"
-        clearable
-        class="mb-4"
-        @input="searchProducts"
-      />
-      <ElTable
-        :data="productList"
-        v-loading="productLoading"
-        height="400px"
-        @row-click="selectProduct"
-      >
+    <ElDialog v-model="showProductDialog" title="选择商品" width="600px" destroy-on-close append-to-body>
+      <ElInput v-model="productSearchKeyword" placeholder="搜索商品" clearable class="mb-4" @input="searchProducts" />
+      <ElTable :data="productList" v-loading="productLoading" height="400px" @row-click="selectProduct">
         <ElTableColumn prop="productName" label="商品名称" min-width="150" />
         <ElTableColumn label="图片" width="80">
           <template #default="{ row }">
-            <ElImage
-              :src="getImageUrl(row.coverImage)"
-              style="width: 50px; height: 50px"
-              fit="cover"
-            />
+            <ElImage :src="getImageUrl(row.coverImage)" style="width: 50px; height: 50px" fit="cover" />
           </template>
         </ElTableColumn>
         <ElTableColumn prop="price" label="价格" width="100">
@@ -300,20 +266,8 @@
     </ElDialog>
 
     <!-- 订单选择对话框 -->
-    <ElDialog
-      v-model="showOrderDialog"
-      title="选择订单"
-      width="750px"
-      destroy-on-close
-      append-to-body
-    >
-      <ElInput
-        v-model="orderSearchKeyword"
-        placeholder="搜索订单号"
-        clearable
-        class="mb-4"
-        @input="searchOrders"
-      />
+    <ElDialog v-model="showOrderDialog" title="选择订单" width="750px" destroy-on-close append-to-body>
+      <ElInput v-model="orderSearchKeyword" placeholder="搜索订单号" clearable class="mb-4" @input="searchOrders" />
       <ElTable :data="orderList" v-loading="orderLoading" height="400px" @row-click="selectOrder">
         <ElTableColumn prop="orderNo" label="订单号" min-width="180" show-overflow-tooltip />
         <ElTableColumn label="商品" min-width="120">
@@ -328,9 +282,7 @@
         </ElTableColumn>
         <ElTableColumn prop="status" label="状态" width="90">
           <template #default="{ row }">
-            <ElTag :type="getOrderStatusType(row.status)">{{
-              getOrderStatusText(row.status)
-            }}</ElTag>
+            <ElTag :type="getOrderStatusType(row.status)">{{ getOrderStatusText(row.status) }}</ElTag>
           </template>
         </ElTableColumn>
         <ElTableColumn label="创建时间" width="160">
@@ -342,7 +294,10 @@
     </ElDialog>
 
     <!-- 订单详情抽屉 -->
-    <OrderDetailDrawer v-model="showOrderDetail" :order-id="currentOrderId" />
+    <OrderDetailDrawer
+      v-model="showOrderDetail"
+      :order-id="currentOrderId"
+    />
   </div>
 </template>
 
@@ -351,17 +306,12 @@
   import type { UploadRawFile } from 'element-plus'
   import { mittBus } from '@/utils/sys'
   import { useUserStore } from '@/store/modules/user'
-  import {
-    getSessionList,
-    getMessageList,
-    sendMessage,
-    markAsRead,
-    recallMessage
-  } from '@/api/chat'
+  import { useChatStore } from '@/store/modules/chat'
+  import { useChatWebSocket } from '@/composables/useChatWebSocket'
   import { uploadImage } from '@/api/upload'
   import { fetchGetProductList } from '@/api/product'
   import { fetchGetOrderList } from '@/api/order'
-  import type { SessionVO, MessageVO } from '@/types/api/chat'
+  import type { MessageVO } from '@/types/api/chat'
   import ArtSessionList from './ArtSessionList.vue'
   import OrderDetailDrawer from '@/views/order/list/modules/order-detail-drawer.vue'
   import defaultAvatar from '@/assets/images/avatar/avatar.webp'
@@ -370,32 +320,20 @@
 
   const MOBILE_BREAKPOINT = 640
   const SCROLL_DELAY = 100
-  const POLL_INTERVAL = 5000
   const PAGE_SIZE = 50
 
   const { width } = useWindowSize()
   const isMobile = computed(() => width.value < MOBILE_BREAKPOINT)
 
   const userStore = useUserStore()
+  const chatStore = useChatStore()
+  const { connectionStatus } = useChatWebSocket()
 
   const isDrawerVisible = ref(false)
   const messageText = ref('')
   const messageContainer = ref<HTMLElement | null>(null)
-  const currentSession = ref<SessionVO | null>(null)
   const showChatWindow = ref(false)
 
-  const sessions = ref<SessionVO[]>([])
-  const sessionLoading = ref(false)
-  const sessionCurrent = ref(1)
-  const sessionHasMore = ref(true)
-
-  const currentMessages = ref<MessageVO[]>([])
-  const messageLoading = ref(false)
-  const messageCurrent = ref(1)
-  const messageHasMore = ref(false)
-  const sending = ref(false)
-
-  const pollTimer = ref<ReturnType<typeof setInterval> | null>(null)
   const contextMenuRef = ref()
   const selectedMessage = ref<MessageVO | null>(null)
 
@@ -412,11 +350,14 @@
   const showOrderDetail = ref(false)
   const currentOrderId = ref<number | undefined>(undefined)
 
-  const currentIdentityType = computed(() => {
-    const roles = userStore.info?.roles || []
-    if (roles.includes('FARMER')) return 'FARMER'
-    if (roles.includes('ADMIN') || roles.includes('SUPER')) return 'ADMIN'
-    return 'FARMER'
+  const wsStatusText = computed(() => {
+    switch (connectionStatus.value) {
+      case 'connected': return '已连接'
+      case 'connecting': return '连接中...'
+      case 'reconnecting': return '重连中...'
+      case 'disconnected': return '已断开'
+      default: return ''
+    }
   })
 
   const myAvatar = computed(() => {
@@ -469,8 +410,9 @@
 
   function shouldShowTime(index: number): boolean {
     if (index === 0) return true
-    const current = new Date(currentMessages.value[index].createdTime).getTime()
-    const prev = new Date(currentMessages.value[index - 1].createdTime).getTime()
+    const msgs = chatStore.currentMessages
+    const current = new Date(msgs[index].createdTime).getTime()
+    const prev = new Date(msgs[index - 1].createdTime).getTime()
     return current - prev > 5 * 60 * 1000
   }
 
@@ -536,166 +478,34 @@
     })
   }
 
-  async function loadSessions(isRefresh = false): Promise<void> {
-    if (sessionLoading.value) return
-    if (!isRefresh && !sessionHasMore.value) return
-
-    sessionLoading.value = true
-    try {
-      if (isRefresh) {
-        sessionCurrent.value = 1
-        sessionHasMore.value = true
-      }
-      const res = await getSessionList({
-        current: sessionCurrent.value,
-        size: 20,
-        currentIdentityType: currentIdentityType.value
-      })
-      if (isRefresh) {
-        sessions.value = res.records
-      } else {
-        sessions.value = [...sessions.value, ...res.records]
-      }
-      sessionHasMore.value = sessionCurrent.value < res.pages
-      sessionCurrent.value++
-
-      updateUnreadCount()
-    } catch (error) {
-      console.error('加载会话列表失败:', error)
-    } finally {
-      sessionLoading.value = false
-    }
-  }
-
-  async function fetchLatestPageMessages(sessionId: number): Promise<{
-    records: MessageVO[]
-    currentPage: number
-    totalPages: number
-  }> {
-    const res = await getMessageList(sessionId, 1, PAGE_SIZE, currentIdentityType.value)
-    const totalPages = Math.max(res.pages || Math.ceil((res.total || 0) / PAGE_SIZE), 1)
-
-    if (totalPages <= 1) {
-      return { records: res.records, currentPage: 1, totalPages: 1 }
-    }
-
-    const lastPageRes = await getMessageList(
-      sessionId,
-      totalPages,
-      PAGE_SIZE,
-      currentIdentityType.value
-    )
-
-    if (lastPageRes.records.length < PAGE_SIZE && totalPages > 1) {
-      const prevPageRes = await getMessageList(
-        sessionId,
-        totalPages - 1,
-        PAGE_SIZE,
-        currentIdentityType.value
-      )
-      return {
-        records: [...prevPageRes.records, ...lastPageRes.records],
-        currentPage: totalPages - 1,
-        totalPages
-      }
-    }
-
-    return {
-      records: lastPageRes.records,
-      currentPage: totalPages,
-      totalPages
-    }
-  }
-
-  async function loadMessages(isRefresh = false): Promise<void> {
-    if (messageLoading.value || !currentSession.value?.id) return
-    messageLoading.value = true
-
-    try {
-      if (isRefresh) {
-        const { records, currentPage } = await fetchLatestPageMessages(currentSession.value.id)
-        currentMessages.value = records
-        messageCurrent.value = currentPage
-        messageHasMore.value = currentPage > 1
-      } else {
-        const prevPage = messageCurrent.value - 1
-        if (prevPage < 1) {
-          messageHasMore.value = false
-          return
-        }
-        const prevScrollHeight = messageContainer.value?.scrollHeight || 0
-        const prevScrollTop = messageContainer.value?.scrollTop || 0
-
-        const res = await getMessageList(
-          currentSession.value.id,
-          prevPage,
-          PAGE_SIZE,
-          currentIdentityType.value
-        )
-        currentMessages.value = [...res.records, ...currentMessages.value]
-        messageCurrent.value = prevPage
-        messageHasMore.value = prevPage > 1
-
-        await nextTick()
-        if (messageContainer.value) {
-          messageContainer.value.scrollTop =
-            messageContainer.value.scrollHeight - prevScrollHeight + prevScrollTop
-        }
-      }
-
-      if (isRefresh) {
-        scrollToBottom()
-      }
-    } catch (error: any) {
-      console.error('加载消息失败:', error)
-      ElMessage.error(error?.message || '加载消息失败')
-    } finally {
-      messageLoading.value = false
-    }
-  }
-
   function loadMoreMessages(): void {
-    loadMessages(false)
+    chatStore.loadMessages(false)
   }
 
   function onMessageScroll(): void {
-    if (messageContainer.value && messageHasMore.value && !messageLoading.value) {
+    if (messageContainer.value && chatStore.messageHasMore && !chatStore.messageLoading) {
       const { scrollTop } = messageContainer.value
       if (scrollTop < 50) {
-        loadMessages(false)
+        chatStore.loadMessages(false)
       }
     }
   }
 
   async function handleSendMessage(): Promise<void> {
     const content = messageText.value.trim()
-    if (!content || !currentSession.value || sending.value) return
+    if (!content || !chatStore.currentSession || chatStore.sending) return
 
-    sending.value = true
     const tempText = content
     messageText.value = ''
 
-    try {
-      await sendMessage({
-        receiverId: currentSession.value.targetId,
-        receiverType: currentSession.value.targetType,
-        content: tempText,
-        msgType: 1,
-        senderType: currentIdentityType.value
-      })
-
-      await pollNewMessages()
-      scrollToBottom()
-    } catch (error) {
-      console.error('发送消息失败:', error)
+    const success = await chatStore.handleSendMessage(tempText, 1)
+    if (!success) {
       messageText.value = tempText
-    } finally {
-      sending.value = false
     }
   }
 
   async function beforeImageUpload(file: UploadRawFile): Promise<boolean> {
-    if (!currentSession.value) return false
+    if (!chatStore.currentSession) return false
 
     const isImage = file.type.startsWith('image/')
     if (!isImage) {
@@ -714,17 +524,8 @@
       formData.append('file', file)
       formData.append('type', 'chat')
       const res = await uploadImage(formData)
-
-      await sendMessage({
-        receiverId: currentSession.value.targetId,
-        receiverType: currentSession.value.targetType,
-        content: res.url,
-        msgType: 2,
-        senderType: currentIdentityType.value
-      })
-
-      await pollNewMessages()
-      scrollToBottom()
+      
+      await chatStore.handleSendMessage(res.url, 2)
     } catch (error) {
       console.error('发送图片失败:', error)
       ElMessage.error('发送图片失败')
@@ -745,12 +546,9 @@
 
   async function handleRecallMessage(): Promise<void> {
     if (!selectedMessage.value) return
-    try {
-      await recallMessage(selectedMessage.value.id, currentIdentityType.value)
-      selectedMessage.value.status = 0
+    const success = await chatStore.handleRecallMessage(selectedMessage.value.id)
+    if (success) {
       ElMessage.success('消息已撤回')
-    } catch (error: any) {
-      ElMessage.error(error.message || '撤回失败')
     }
   }
 
@@ -766,44 +564,8 @@
     showOrderDetail.value = true
   }
 
-  function updateUnreadCount(): void {
-    const totalUnread = sessions.value.reduce((sum, s) => sum + (s.unreadCount || 0), 0)
-    mittBus.emit('chatUnreadCount', totalUnread)
-  }
-
-  async function pollNewMessages(): Promise<void> {
-    if (messageLoading.value || !currentSession.value?.id) return
-
-    try {
-      const { records: newMessages } = await fetchLatestPageMessages(currentSession.value.id)
-      const existingIds = new Set(currentMessages.value.map((m) => m.id))
-      const added = newMessages.filter((m) => !existingIds.has(m.id))
-      if (added.length > 0) {
-        currentMessages.value = [...currentMessages.value, ...added]
-        scrollToBottom()
-        markAsRead(currentSession.value.id, currentIdentityType.value).catch(() => {})
-      }
-    } catch (error) {
-      console.error('轮询消息失败:', error)
-    }
-  }
-
-  function startPolling(): void {
-    stopPolling()
-    pollTimer.value = setInterval(() => {
-      pollNewMessages()
-    }, POLL_INTERVAL)
-  }
-
-  function stopPolling(): void {
-    if (pollTimer.value) {
-      clearInterval(pollTimer.value)
-      pollTimer.value = null
-    }
-  }
-
   async function openProductPicker(): Promise<void> {
-    if (!currentSession.value) {
+    if (!chatStore.currentSession) {
       ElMessage.warning('请先选择一个会话')
       return
     }
@@ -820,7 +582,7 @@
         size: PAGE_SIZE,
         status: 1
       }
-      if (currentIdentityType.value === 'FARMER') {
+      if (chatStore.currentIdentityType === 'FARMER') {
         params.currentRole = 'FARMER'
       }
       if (productSearchKeyword.value.trim()) {
@@ -838,33 +600,21 @@
 
   async function selectProduct(product: any): Promise<void> {
     showProductDialog.value = false
-    if (!currentSession.value) return
+    if (!chatStore.currentSession) return
 
-    try {
-      await sendMessage({
-        receiverId: currentSession.value.targetId,
-        receiverType: currentSession.value.targetType,
-        content: product.productName,
-        msgType: 3,
-        senderType: currentIdentityType.value,
-        extraData: JSON.stringify({
-          id: product.id,
-          name: product.productName,
-          price: product.price,
-          unit: product.unit || '',
-          image: toRelativePath(product.coverImage)
-        })
-      })
-      await pollNewMessages()
-      scrollToBottom()
-    } catch (error) {
-      console.error('发送商品失败:', error)
-      ElMessage.error('发送商品失败')
-    }
+    const extraData = JSON.stringify({
+      id: product.id,
+      name: product.productName,
+      price: product.price,
+      unit: product.unit || '',
+      image: toRelativePath(product.coverImage)
+    })
+
+    await chatStore.handleSendMessage(product.productName, 3, extraData)
   }
 
   async function openOrderPicker(): Promise<void> {
-    if (!currentSession.value) {
+    if (!chatStore.currentSession) {
       ElMessage.warning('请先选择一个会话')
       return
     }
@@ -880,14 +630,14 @@
         current: 1,
         size: PAGE_SIZE
       }
-      if (currentIdentityType.value === 'FARMER') {
+      if (chatStore.currentIdentityType === 'FARMER') {
         params.currentRole = 'FARMER'
       }
       if (orderSearchKeyword.value.trim()) {
         params.orderNo = orderSearchKeyword.value.trim()
       }
-      if (currentSession.value?.targetType === 'CONSUMER') {
-        params.consumerId = currentSession.value.targetId
+      if (chatStore.currentSession?.targetType === 'CONSUMER') {
+        params.consumerId = chatStore.currentSession.targetId
       }
       const res = await fetchGetOrderList(params)
       orderList.value = res.records || []
@@ -901,46 +651,31 @@
 
   async function selectOrder(order: any): Promise<void> {
     showOrderDialog.value = false
-    if (!currentSession.value) return
+    if (!chatStore.currentSession) return
 
-    try {
-      const products = (order.orderDetails || []).map((detail: any) => ({
-        id: detail.productId,
-        name: detail.productName,
-        image: toRelativePath(detail.coverImage || ''),
-        quantity: detail.quantity || 1,
-        price: detail.price
-      }))
+    const products = (order.orderDetails || []).map((detail: any) => ({
+      id: detail.productId,
+      name: detail.productName,
+      image: toRelativePath(detail.coverImage || ''),
+      quantity: detail.quantity || 1,
+      price: detail.price
+    }))
 
-      await sendMessage({
-        receiverId: currentSession.value.targetId,
-        receiverType: currentSession.value.targetType,
-        content: order.orderNo,
-        msgType: 4,
-        senderType: currentIdentityType.value,
-        extraData: JSON.stringify({
-          id: order.id,
-          orderNo: order.orderNo,
-          totalAmount: order.totalAmount,
-          createdTime: order.createdTime,
-          products
-        })
-      })
-      await pollNewMessages()
-      scrollToBottom()
-    } catch (error) {
-      console.error('发送订单失败:', error)
-      ElMessage.error('发送订单失败')
-    }
+    const extraData = JSON.stringify({
+      id: order.id,
+      orderNo: order.orderNo,
+      totalAmount: order.totalAmount,
+      createdTime: order.createdTime,
+      products
+    })
+
+    await chatStore.handleSendMessage(order.orderNo, 4, extraData)
   }
 
-  const orderStatusMap: Record<
-    number,
-    { text: string; type: '' | 'success' | 'warning' | 'info' | 'danger' }
-  > = {
+  const orderStatusMap: Record<number, { text: string; type: 'primary' | 'success' | 'warning' | 'info' | 'danger' }> = {
     0: { text: '待付款', type: 'warning' },
     1: { text: '待发货', type: 'danger' },
-    2: { text: '已发货', type: '' },
+    2: { text: '已发货', type: 'primary' },
     3: { text: '已完成', type: 'success' },
     4: { text: '已取消', type: 'info' },
     5: { text: '已退款', type: 'info' }
@@ -950,29 +685,15 @@
     return orderStatusMap[status]?.text || '未知'
   }
 
-  function getOrderStatusType(status: number): '' | 'success' | 'warning' | 'info' | 'danger' {
+  function getOrderStatusType(status: number): 'primary' | 'success' | 'warning' | 'info' | 'danger' {
     return orderStatusMap[status]?.type || 'info'
   }
 
-  const handleSelectSession = async (session: SessionVO): Promise<void> => {
-    currentSession.value = session
-    currentMessages.value = []
-    messageCurrent.value = 1
-    messageHasMore.value = false
-
-    await loadMessages(true)
-    markAsRead(session.id, currentIdentityType.value).catch(() => {})
-
-    const sessionIndex = sessions.value.findIndex((s) => s.id === session.id)
-    if (sessionIndex !== -1) {
-      sessions.value[sessionIndex].unreadCount = 0
-      updateUnreadCount()
-    }
-
+  const handleSelectSession = async (session: any): Promise<void> => {
+    await chatStore.selectSession(session)
     if (isMobile.value) {
       showChatWindow.value = true
     }
-
     scrollToBottom()
   }
 
@@ -982,28 +703,33 @@
 
   const openChat = async (): Promise<void> => {
     isDrawerVisible.value = true
-    await loadSessions(true)
-    if (!currentSession.value && sessions.value.length > 0) {
-      await handleSelectSession(sessions.value[0])
+    await chatStore.loadSessions(true)
+    if (!chatStore.currentSession && chatStore.sessions.length > 0) {
+      await chatStore.selectSession(chatStore.sessions[0])
     }
-    startPolling()
     scrollToBottom()
   }
 
   const closeChat = (): void => {
     isDrawerVisible.value = false
     showChatWindow.value = false
-    stopPolling()
   }
 
+  watch(
+    () => chatStore.currentMessages.length,
+    () => {
+      if (isDrawerVisible.value) {
+        scrollToBottom()
+      }
+    }
+  )
+
   onMounted(() => {
-    scrollToBottom()
     mittBus.on('openChat', openChat)
   })
 
   onUnmounted(() => {
     mittBus.off('openChat', openChat)
-    stopPolling()
   })
 </script>
 
@@ -1212,6 +938,31 @@
   .card-msg-time {
     font-size: 12px;
     color: var(--el-text-color-secondary);
+  }
+
+  .ws-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ws-status-connected {
+    background-color: var(--el-color-success);
+  }
+
+  .ws-status-connecting {
+    background-color: var(--el-color-warning);
+    animation: ws-blink 1s infinite;
+  }
+
+  .ws-status-disconnected {
+    background-color: var(--el-color-danger);
+  }
+
+  @keyframes ws-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
   }
 
   :deep(.el-badge__content) {
