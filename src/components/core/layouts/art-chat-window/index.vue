@@ -17,6 +17,7 @@
             :current-session-id="chatStore.currentSession?.id"
             :loading="chatStore.sessionLoading"
             @select="handleSelectSession"
+            @open-ai-service="openAiService"
           />
         </div>
 
@@ -30,26 +31,14 @@
         >
           <template v-if="chatStore.currentSession">
             <!-- 聊天头部 -->
-            <div class="chat-header flex items-center justify-between px-4 border-b border-[var(--art-card-border)] h-16">
+            <div
+              class="chat-header flex items-center justify-between px-4 border-b border-[var(--art-card-border)] h-16"
+            >
               <div class="flex items-center gap-3">
-                <ElIcon
-                  v-if="isMobile"
-                  class="cursor-pointer text-lg"
-                  @click="handleBackToList"
-                >
+                <ElIcon v-if="isMobile" class="cursor-pointer text-lg" @click="handleBackToList">
                   <ArrowLeft />
                 </ElIcon>
                 <div class="font-medium text-base">{{ chatStore.currentSession.targetName }}</div>
-                <ElTag v-if="chatStore.currentSession.targetType === 'ADMIN'" size="small" type="info">系统</ElTag>
-                <div
-                  :class="[
-                    'ws-status-dot',
-                    connectionStatus === 'connected' ? 'ws-status-connected' : '',
-                    connectionStatus === 'connecting' || connectionStatus === 'reconnecting' ? 'ws-status-connecting' : '',
-                    connectionStatus === 'disconnected' ? 'ws-status-disconnected' : ''
-                  ]"
-                  :title="wsStatusText"
-                />
               </div>
               <ElIcon class="cursor-pointer text-lg" @click="closeChat">
                 <Close />
@@ -63,7 +52,12 @@
               @scroll="onMessageScroll"
             >
               <div v-if="chatStore.messageHasMore" class="load-more-tip">
-                <ElButton type="primary" link :loading="chatStore.messageLoading" @click="loadMoreMessages">
+                <ElButton
+                  type="primary"
+                  link
+                  :loading="chatStore.messageLoading"
+                  @click="loadMoreMessages"
+                >
                   加载更早消息
                 </ElButton>
               </div>
@@ -81,7 +75,10 @@
                 >
                   <ElAvatar :size="36" :src="getMsgAvatar(message)" class="shrink-0" />
                   <div
-                    :class="['flex max-w-[70%] flex-col', message.isSelf ? 'items-end' : 'items-start']"
+                    :class="[
+                      'flex max-w-[70%] flex-col',
+                      message.isSelf ? 'items-end' : 'items-start'
+                    ]"
                   >
                     <div
                       :class="[
@@ -89,10 +86,12 @@
                         message.isSelf ? 'flex-row-reverse' : 'flex-row'
                       ]"
                     >
-                      <span class="font-medium">{{ message.senderName }}</span>
+                      <span class="font-medium">{{
+                        message.msgType === 5 ? 'AI客服' : message.senderName
+                      }}</span>
                       <span class="text-g-600">{{ formatTime(message.createdTime) }}</span>
                     </div>
-                    
+
                     <template v-if="message.status === 0">
                       <div class="msg-bubble recalled">
                         <span class="msg-text">消息已撤回</span>
@@ -100,10 +99,7 @@
                     </template>
                     <template v-else-if="message.msgType === 1">
                       <div
-                        :class="[
-                          'msg-bubble',
-                          message.isSelf ? 'right' : 'left'
-                        ]"
+                        :class="['msg-bubble', message.isSelf ? 'right' : 'left']"
                         @contextmenu.prevent="(e: MouseEvent) => onMsgRightClick(e, message)"
                       >
                         <span class="msg-text">{{ message.content }}</span>
@@ -130,8 +126,13 @@
                           />
                           <div class="card-msg-detail">
                             <div class="card-msg-product-top">
-                              <span class="card-msg-name">{{ parseExtraData(message.extraData).name || message.content }}</span>
-                              <span v-if="parseExtraData(message.extraData).price" class="card-msg-order-price">
+                              <span class="card-msg-name">{{
+                                parseExtraData(message.extraData).name || message.content
+                              }}</span>
+                              <span
+                                v-if="parseExtraData(message.extraData).price"
+                                class="card-msg-order-price"
+                              >
                                 ¥{{ parseExtraData(message.extraData).price }}
                               </span>
                             </div>
@@ -145,8 +146,13 @@
                     <template v-else-if="message.msgType === 4">
                       <div class="card-msg card-msg-order" @click="onCardClick(message)">
                         <div class="card-msg-header">
-                          <span class="card-msg-order-no">订单号: {{ parseExtraData(message.extraData).orderNo || '' }}</span>
-                          <span v-if="parseExtraData(message.extraData).createdTime" class="card-msg-time">
+                          <span class="card-msg-order-no"
+                            >订单号: {{ parseExtraData(message.extraData).orderNo || '' }}</span
+                          >
+                          <span
+                            v-if="parseExtraData(message.extraData).createdTime"
+                            class="card-msg-time"
+                          >
                             {{ formatDateTime(parseExtraData(message.extraData).createdTime) }}
                           </span>
                         </div>
@@ -158,27 +164,54 @@
                           />
                           <div class="card-msg-order-info">
                             <div class="card-msg-order-top">
-                              <span class="card-msg-order-name">{{ getOrderFirstName(message) }}</span>
-                              <span class="card-msg-order-price">¥{{ parseExtraData(message.extraData).totalAmount }}</span>
+                              <span class="card-msg-order-name">{{
+                                getOrderFirstName(message)
+                              }}</span>
+                              <span class="card-msg-order-price"
+                                >¥{{ parseExtraData(message.extraData).totalAmount }}</span
+                              >
                             </div>
-                            <div class="card-msg-order-count">共{{ getOrderTotalCount(message) }}件商品</div>
+                            <div class="card-msg-order-count"
+                              >共{{ getOrderTotalCount(message) }}件商品</div
+                            >
                           </div>
                         </div>
                       </div>
                     </template>
-                    <template v-else>
+                    <template v-else-if="message.msgType === 5">
                       <div
-                        :class="[
-                          'msg-bubble',
-                          message.isSelf ? 'right' : 'left'
-                        ]"
+                        :class="['msg-bubble', message.isSelf ? 'right' : 'left', 'ai-msg-bubble']"
                       >
+                        <div class="ai-msg-indicator">
+                          <ArtSvgIcon
+                            icon="ri:robot-2-line"
+                            :size="12"
+                            color="var(--el-color-success)"
+                          />
+                          <span class="ai-msg-label">AI客服</span>
+                        </div>
+                        <span class="msg-text">{{ message.content }}</span>
+                      </div>
+                    </template>
+                    <template v-else>
+                      <div :class="['msg-bubble', message.isSelf ? 'right' : 'left']">
                         <span class="msg-text">{{ message.content }}</span>
                       </div>
                     </template>
                   </div>
                 </div>
               </template>
+
+              <div v-if="aiReplying" class="ai-typing ai-typing-right">
+                <div class="ai-typing-bubble">
+                  <div class="typing-dots">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                  </div>
+                </div>
+                <ElAvatar :size="36" src="/service.png" class="shrink-0" />
+              </div>
             </div>
 
             <!-- 聊天输入区域 -->
@@ -199,22 +232,34 @@
                     accept="image/*"
                     class="inline-flex"
                   >
-                    <ArtSvgIcon icon="ri:image-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
+                    <ArtSvgIcon
+                      icon="ri:image-line"
+                      class="cursor-pointer text-g-600 text-lg hover:text-theme"
+                    />
                   </ElUpload>
-                  <ArtSvgIcon icon="ri:emotion-happy-line" class="cursor-pointer text-g-600 text-lg hover:text-theme" />
+                  <ArtSvgIcon
+                    icon="ri:emotion-happy-line"
+                    class="cursor-pointer text-g-600 text-lg hover:text-theme"
+                  />
                   <ElDivider direction="vertical" />
-                  <ArtSvgIcon 
-                    icon="ri:shopping-bag-line" 
-                    class="cursor-pointer text-g-600 text-lg hover:text-theme" 
+                  <ArtSvgIcon
+                    icon="ri:shopping-bag-line"
+                    class="cursor-pointer text-g-600 text-lg hover:text-theme"
                     @click="openProductPicker"
                   />
-                  <ArtSvgIcon 
-                    icon="ri:file-list-3-line" 
+                  <ArtSvgIcon
+                    icon="ri:file-list-3-line"
                     class="cursor-pointer text-g-600 text-lg hover:text-theme"
                     @click="openOrderPicker"
                   />
                 </div>
-                <ElButton type="primary" @click="handleSendMessage" v-ripple class="min-w-20" :loading="chatStore.sending">
+                <ElButton
+                  type="primary"
+                  @click="handleSendMessage"
+                  v-ripple
+                  class="min-w-20"
+                  :loading="chatStore.sending"
+                >
                   发送
                 </ElButton>
               </div>
@@ -222,12 +267,15 @@
           </template>
 
           <!-- 未选择会话时的提示 -->
-          <div
-            v-else
-            class="flex flex-col items-center justify-center h-full text-g-500"
-          >
-            <ElIcon :size="64" class="mb-4"><ChatDotRound /></ElIcon>
-            <span class="text-base">选择一个会话开始聊天</span>
+          <div v-else class="flex flex-col items-center justify-center h-full text-g-500">
+            <ElIcon :size="64" class="mb-4">
+              <ChatDotRound />
+            </ElIcon>
+            <span class="text-base mb-4">选择一个会话开始聊天</span>
+            <ElButton type="primary" @click="openAiService" class="gap-2">
+              <ArtSvgIcon icon="ri:robot-2-line" :size="16" color="#fff" />
+              AI智能客服
+            </ElButton>
           </div>
         </div>
       </div>
@@ -249,13 +297,34 @@
     </ElDropdown>
 
     <!-- 商品选择对话框 -->
-    <ElDialog v-model="showProductDialog" title="选择商品" width="600px" destroy-on-close append-to-body>
-      <ElInput v-model="productSearchKeyword" placeholder="搜索商品" clearable class="mb-4" @input="searchProducts" />
-      <ElTable :data="productList" v-loading="productLoading" height="400px" @row-click="selectProduct">
+    <ElDialog
+      v-model="showProductDialog"
+      title="选择商品"
+      width="600px"
+      destroy-on-close
+      append-to-body
+    >
+      <ElInput
+        v-model="productSearchKeyword"
+        placeholder="搜索商品"
+        clearable
+        class="mb-4"
+        @input="searchProducts"
+      />
+      <ElTable
+        :data="productList"
+        v-loading="productLoading"
+        height="400px"
+        @row-click="selectProduct"
+      >
         <ElTableColumn prop="productName" label="商品名称" min-width="150" />
         <ElTableColumn label="图片" width="80">
           <template #default="{ row }">
-            <ElImage :src="getImageUrl(row.coverImage)" style="width: 50px; height: 50px" fit="cover" />
+            <ElImage
+              :src="getImageUrl(row.coverImage)"
+              style="width: 50px; height: 50px"
+              fit="cover"
+            />
           </template>
         </ElTableColumn>
         <ElTableColumn prop="price" label="价格" width="100">
@@ -266,8 +335,20 @@
     </ElDialog>
 
     <!-- 订单选择对话框 -->
-    <ElDialog v-model="showOrderDialog" title="选择订单" width="750px" destroy-on-close append-to-body>
-      <ElInput v-model="orderSearchKeyword" placeholder="搜索订单号" clearable class="mb-4" @input="searchOrders" />
+    <ElDialog
+      v-model="showOrderDialog"
+      title="选择订单"
+      width="750px"
+      destroy-on-close
+      append-to-body
+    >
+      <ElInput
+        v-model="orderSearchKeyword"
+        placeholder="搜索订单号"
+        clearable
+        class="mb-4"
+        @input="searchOrders"
+      />
       <ElTable :data="orderList" v-loading="orderLoading" height="400px" @row-click="selectOrder">
         <ElTableColumn prop="orderNo" label="订单号" min-width="180" show-overflow-tooltip />
         <ElTableColumn label="商品" min-width="120">
@@ -282,7 +363,9 @@
         </ElTableColumn>
         <ElTableColumn prop="status" label="状态" width="90">
           <template #default="{ row }">
-            <ElTag :type="getOrderStatusType(row.status)">{{ getOrderStatusText(row.status) }}</ElTag>
+            <ElTag :type="getOrderStatusType(row.status)">{{
+              getOrderStatusText(row.status)
+            }}</ElTag>
           </template>
         </ElTableColumn>
         <ElTableColumn label="创建时间" width="160">
@@ -294,10 +377,7 @@
     </ElDialog>
 
     <!-- 订单详情抽屉 -->
-    <OrderDetailDrawer
-      v-model="showOrderDetail"
-      :order-id="currentOrderId"
-    />
+    <OrderDetailDrawer v-model="showOrderDetail" :order-id="currentOrderId" />
   </div>
 </template>
 
@@ -349,14 +429,20 @@
 
   const showOrderDetail = ref(false)
   const currentOrderId = ref<number | undefined>(undefined)
+  const aiReplying = ref(false)
 
   const wsStatusText = computed(() => {
     switch (connectionStatus.value) {
-      case 'connected': return '已连接'
-      case 'connecting': return '连接中...'
-      case 'reconnecting': return '重连中...'
-      case 'disconnected': return '已断开'
-      default: return ''
+      case 'connected':
+        return '已连接'
+      case 'connecting':
+        return '连接中...'
+      case 'reconnecting':
+        return '重连中...'
+      case 'disconnected':
+        return '已断开'
+      default:
+        return ''
     }
   })
 
@@ -417,6 +503,9 @@
   }
 
   function getMsgAvatar(msg: MessageVO): string {
+    if (msg.msgType === 5) {
+      return '/service.png'
+    }
     if (msg.isSelf) {
       return myAvatar.value
     }
@@ -498,10 +587,20 @@
     const tempText = content
     messageText.value = ''
 
+    const isAiTarget = chatStore.currentSession.targetType === 'AI_SYSTEM'
+    if (isAiTarget) {
+      aiReplying.value = true
+    }
+
     const success = await chatStore.handleSendMessage(tempText, 1)
     if (!success) {
       messageText.value = tempText
+      aiReplying.value = false
     }
+  }
+
+  function applyAiSuggestion(text: string): void {
+    messageText.value = text
   }
 
   async function beforeImageUpload(file: UploadRawFile): Promise<boolean> {
@@ -524,7 +623,7 @@
       formData.append('file', file)
       formData.append('type', 'chat')
       const res = await uploadImage(formData)
-      
+
       await chatStore.handleSendMessage(res.url, 2)
     } catch (error) {
       console.error('发送图片失败:', error)
@@ -672,7 +771,10 @@
     await chatStore.handleSendMessage(order.orderNo, 4, extraData)
   }
 
-  const orderStatusMap: Record<number, { text: string; type: 'primary' | 'success' | 'warning' | 'info' | 'danger' }> = {
+  const orderStatusMap: Record<
+    number,
+    { text: string; type: 'primary' | 'success' | 'warning' | 'info' | 'danger' }
+  > = {
     0: { text: '待付款', type: 'warning' },
     1: { text: '待发货', type: 'danger' },
     2: { text: '已发货', type: 'primary' },
@@ -685,7 +787,9 @@
     return orderStatusMap[status]?.text || '未知'
   }
 
-  function getOrderStatusType(status: number): 'primary' | 'success' | 'warning' | 'info' | 'danger' {
+  function getOrderStatusType(
+    status: number
+  ): 'primary' | 'success' | 'warning' | 'info' | 'danger' {
     return orderStatusMap[status]?.type || 'info'
   }
 
@@ -715,11 +819,36 @@
     showChatWindow.value = false
   }
 
+  const openAiService = async (): Promise<void> => {
+    await chatStore.initAiServiceSession()
+    if (chatStore.aiServiceSession) {
+      await chatStore.selectSession(chatStore.aiServiceSession)
+    }
+    if (isMobile.value) {
+      showChatWindow.value = true
+    }
+    scrollToBottom()
+  }
+
   watch(
     () => chatStore.currentMessages.length,
-    () => {
+    (newLen, oldLen) => {
       if (isDrawerVisible.value) {
         scrollToBottom()
+      }
+      if (newLen > oldLen) {
+        const lastMsg = chatStore.currentMessages[chatStore.currentMessages.length - 1]
+        if (
+          lastMsg &&
+          !lastMsg.isSelf &&
+          lastMsg.senderType === 'CONSUMER' &&
+          lastMsg.msgType !== 6
+        ) {
+          aiReplying.value = true
+        }
+        if (aiReplying.value && lastMsg && lastMsg.msgType === 5) {
+          aiReplying.value = false
+        }
       }
     }
   )
@@ -961,12 +1090,97 @@
   }
 
   @keyframes ws-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
   }
 
   :deep(.el-badge__content) {
     padding: 0;
     min-width: var(--el-badge-size);
+  }
+
+  .ai-msg-bubble {
+    position: relative;
+    background-color: #e8f5e9 !important;
+    border: 1px solid #c8e6c9;
+  }
+
+  .ai-msg-indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .ai-msg-label {
+    font-size: 10px;
+    color: var(--el-color-success);
+    font-weight: 500;
+  }
+
+  .ai-typing {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 0 4px;
+  }
+
+  .ai-typing-right {
+    justify-content: flex-end;
+  }
+
+  .ai-typing-right .ai-typing-bubble {
+    border-radius: 8px 0 8px 8px;
+  }
+
+  .ai-typing-bubble {
+    background-color: var(--el-fill-color-light);
+    border-radius: 0 8px 8px 8px;
+    padding: 10px 14px;
+  }
+
+  .typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--el-color-success);
+    animation: typingBounce 1.4s infinite ease-in-out;
+  }
+
+  .typing-dot:nth-child(1) {
+    animation-delay: 0s;
+  }
+
+  .typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes typingBounce {
+    0%,
+    80%,
+    100% {
+      transform: scale(0.6);
+      opacity: 0.4;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
 </style>

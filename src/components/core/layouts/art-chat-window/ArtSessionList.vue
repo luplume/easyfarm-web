@@ -73,6 +73,24 @@
         <span class="text-sm">暂无会话</span>
       </div>
     </div>
+
+    <!-- AI客服入口 -->
+    <div class="ai-service-entry border-t border-[var(--art-card-border)] p-3">
+      <div
+        class="flex items-center gap-2.5 px-2 py-2 rounded-lg cursor-pointer transition-all hover:bg-[var(--el-color-primary-light-9)]"
+        @click="$emit('openAiService')"
+      >
+        <div
+          class="w-10 h-10 rounded-full bg-[var(--el-color-primary-light-7)] flex items-center justify-center shrink-0"
+        >
+          <ArtSvgIcon icon="ri:robot-2-line" :size="20" color="var(--el-color-primary)" />
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-medium text-sm">AI智能客服</div>
+          <div class="text-xs text-g-600 truncate">有问题？问AI客服</div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -94,12 +112,16 @@
   })
   const emit = defineEmits<{
     select: [session: SessionVO]
+    openAiService: []
   }>()
 
   const searchKeyword = ref('')
   const filteredSessions = ref<SessionVO[]>([...props.sessions])
 
   function getSessionAvatar(session: SessionVO): string {
+    if (session.targetType === 'AI_SYSTEM') {
+      return '/service.png'
+    }
     if (session.targetAvatar) {
       if (
         session.targetAvatar.startsWith('http://') ||
@@ -148,6 +170,8 @@
         return '[商品]'
       case 4:
         return '[订单]'
+      case 5:
+        return '[AI客服回复]'
       default:
         return message
     }

@@ -90,6 +90,9 @@ export function useChatWebSocket() {
       case 'RECALL':
         handleRecallMessage(msg.data)
         break
+      case 'AI_REPLY':
+        handleAiReply(msg.data)
+        break
     }
   }
 
@@ -105,6 +108,10 @@ export function useChatWebSocket() {
       isSelf = isSenderSameTypeAsMe && !isSenderSameAsTarget
     } else {
       isSelf = data.senderType === currentIdentityType
+    }
+
+    if (data.senderType === 'AI_SYSTEM') {
+      isSelf = false
     }
 
     const message: MessageVO = {
@@ -129,6 +136,10 @@ export function useChatWebSocket() {
 
   function handleRecallMessage(data: any): void {
     chatStore.onRecallMessage(data.messageId, data.sessionId)
+  }
+
+  function handleAiReply(data: any): void {
+    chatStore.onAiReply(data)
   }
 
   watch(

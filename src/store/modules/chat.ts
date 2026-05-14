@@ -8,7 +8,10 @@ import {
   sendMessage,
   markAsRead,
   recallMessage,
-  getUnreadCount
+  getUnreadCount,
+  getAiServiceSession,
+  sendAiServiceMessage,
+  transferToHuman
 } from '@/api/chat'
 import type { SessionVO, MessageVO, SendMessageReq } from '@/types/api/chat'
 
@@ -30,6 +33,10 @@ export const useChatStore = defineStore('chatStore', () => {
   const sending = ref(false)
 
   const totalUnread = ref(0)
+
+  const aiServiceSession = ref<SessionVO | null>(null)
+  const aiServiceMessages = ref<MessageVO[]>([])
+  const aiServiceSending = ref(false)
 
   const currentIdentityType = computed(() => {
     const roles = userStore.info?.roles || []
@@ -158,6 +165,11 @@ export const useChatStore = defineStore('chatStore', () => {
         extraData,
         senderType: currentIdentityType.value
       })
+
+      if (currentSession.value.targetType === 'AI_SYSTEM') {
+        pollAiReplyInChat(currentSession.value.id, Date.now())
+      }
+
       return true
     } catch (error) {
       console.error('发送消息失败:', error)
@@ -165,6 +177,34 @@ export const useChatStore = defineStore('chatStore', () => {
     } finally {
       sending.value = false
     }
+  }
+
+  function pollAiReplyInChat(sessionId: number, afterTimestamp: number): void {
+    let attempts = 0
+    const maxAttempts = 15
+    const interval = 2000
+
+    const timer = setInterval(async () => {
+      attempts++
+      if (attempts > maxAttempts) {
+        clearInterval(timer)
+        return
+      }
+
+      try {
+        const res = await getMessageList(sessionId, 1, 1, currentIdentityType.value)
+        const latestMsg = res.records?.[0]
+        if (latestMsg && latestMsg.senderType === 'AI_SYSTEM' && !latestMsg.isSelf) {
+          const existingIds = new Set(currentMessages.value.map((m) => m.id))
+          if (!existingIds.has(latestMsg.id)) {
+            currentMessages.value = [...currentMessages.value, latestMsg]
+          }
+          clearInterval(timer)
+        }
+      } catch {
+        // ignore polling errors
+      }
+    }, interval)
   }
 
   async function handleRecallMessage(messageId: number): Promise<boolean> {
@@ -175,6 +215,17 @@ export const useChatStore = defineStore('chatStore', () => {
       return true
     } catch (error: any) {
       console.error('撤回消息失败:', error)
+      return false
+    }
+  }
+
+  async function handleTransferToHuman(): Promise<boolean> {
+    if (!currentSession.value?.id) return false
+    try {
+      await transferToHuman(currentSession.value.id, currentIdentityType.value)
+      return true
+    } catch (error: any) {
+      console.error('转接人工失败:', error)
       return false
     }
   }
@@ -256,6 +307,122 @@ export const useChatStore = defineStore('chatStore', () => {
     messageHasMore.value = false
   }
 
+  function onAiReply(data: any): void {
+    const aiMessage: MessageVO = {
+      id: data.id || Date.now(),
+      sessionId: data.sessionId,
+      senderId: data.senderId || 0,
+      senderType: data.senderType || 'AI_SYSTEM',
+      senderName: data.senderName || 'AI客服',
+      senderAvatar: '',
+      receiverId: 0,
+      receiverType: '',
+      content: data.content,
+      msgType: data.msgType || 5,
+      extraData: '',
+      status: data.status || 1,
+      isSelf: false,
+      createdTime: data.createdTime || new Date().toISOString()
+    }
+
+    if (aiServiceSession.value && data.sessionId === aiServiceSession.value.id) {
+      const existingIds = new Set(aiServiceMessages.value.map((m) => m.id))
+      if (!existingIds.has(aiMessage.id)) {
+        aiServiceMessages.value = [...aiServiceMessages.value, aiMessage]
+      }
+    }
+  }
+
+  async function initAiServiceSession(): Promise<void> {
+    try {
+      const session = await getAiServiceSession(currentIdentityType.value)
+      aiServiceSession.value = session
+      if (session.id) {
+        const res = await getMessageList(session.id, 1, 50, currentIdentityType.value)
+        aiServiceMessages.value = res.records
+      }
+    } catch (error) {
+      console.error('初始化AI客服会话失败:', error)
+    }
+  }
+
+  async function handleSendAiServiceMessage(content: string): Promise<boolean> {
+    if (aiServiceSending.value || !content.trim()) return false
+
+    if (!aiServiceSession.value) {
+      await initAiServiceSession()
+    }
+
+    const userMessage: MessageVO = {
+      id: Date.now() - 1,
+      sessionId: aiServiceSession.value!.id,
+      senderId: 0,
+      senderType: currentIdentityType.value,
+      senderName: '我',
+      senderAvatar: '',
+      receiverId: 0,
+      receiverType: 'AI_SYSTEM',
+      content: content.trim(),
+      msgType: 1,
+      extraData: '',
+      status: 1,
+      isSelf: true,
+      createdTime: new Date().toISOString()
+    }
+    aiServiceMessages.value = [...aiServiceMessages.value, userMessage]
+
+    aiServiceSending.value = true
+    try {
+      await sendAiServiceMessage({
+        content: content.trim(),
+        sessionId: aiServiceSession.value?.id,
+        currentIdentityType: currentIdentityType.value
+      })
+
+      pollAiReply(aiServiceSession.value!.id, userMessage.id)
+
+      return true
+    } catch (error) {
+      console.error('发送AI客服消息失败:', error)
+      return false
+    } finally {
+      aiServiceSending.value = false
+    }
+  }
+
+  function pollAiReply(sessionId: number, afterMessageId: number): void {
+    let attempts = 0
+    const maxAttempts = 15
+    const interval = 2000
+
+    const timer = setInterval(async () => {
+      attempts++
+      if (attempts > maxAttempts) {
+        clearInterval(timer)
+        return
+      }
+
+      try {
+        const res = await getMessageList(sessionId, 1, 1, currentIdentityType.value)
+        const latestMsg = res.records?.[0]
+        if (latestMsg && latestMsg.id > afterMessageId && latestMsg.senderType === 'AI_SYSTEM') {
+          const existingIds = new Set(aiServiceMessages.value.map((m) => m.id))
+          if (!existingIds.has(latestMsg.id)) {
+            aiServiceMessages.value = [...aiServiceMessages.value, latestMsg]
+          }
+          clearInterval(timer)
+        }
+      } catch {
+        // ignore polling errors
+      }
+    }, interval)
+  }
+
+  function clearAiServiceSession(): void {
+    aiServiceSession.value = null
+    aiServiceMessages.value = []
+  }
+
   return {
     sessions,
     sessionLoading,
@@ -268,16 +435,24 @@ export const useChatStore = defineStore('chatStore', () => {
     sending,
     totalUnread,
     currentIdentityType,
+    aiServiceSession,
+    aiServiceMessages,
+    aiServiceSending,
     loadSessions,
     loadMessages,
     fetchLatestPageMessages,
     handleSendMessage,
     handleRecallMessage,
+    handleTransferToHuman,
     selectSession,
     onNewMessage,
     onRecallMessage,
     updateTotalUnread,
     refreshUnreadCount,
-    clearCurrentSession
+    clearCurrentSession,
+    onAiReply,
+    initAiServiceSession,
+    handleSendAiServiceMessage,
+    clearAiServiceSession
   }
 })

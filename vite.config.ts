@@ -35,6 +35,10 @@ export default ({ mode }: { mode: string }) => {
           target: VITE_API_PROXY_URL,
           changeOrigin: true
         },
+        '/static': {
+          target: VITE_API_PROXY_URL,
+          changeOrigin: true
+        },
         '/ws': {
           target: VITE_API_PROXY_URL,
           ws: true,

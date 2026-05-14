@@ -70,3 +70,23 @@ export interface PaginatedData<T> {
   current: number
   pages: number
 }
+
+/**
+ * AI回复建议VO
+ */
+export interface AiSuggestionVO {
+  sessionId: number
+  messageId: number
+  recommended: string
+  formal: string
+  brief: string
+}
+
+/**
+ * AI客服聊天请求
+ */
+export interface AiChatReq {
+  content: string
+  sessionId?: number
+  currentIdentityType?: string
+}

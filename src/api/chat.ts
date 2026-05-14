@@ -4,7 +4,8 @@ import type {
   MessageVO,
   SendMessageReq,
   SessionQueryReq,
-  PaginatedData
+  PaginatedData,
+  AiChatReq
 } from '@/types/api/chat'
 
 /**
@@ -92,6 +93,43 @@ export function deleteSession(sessionId: number, currentIdentityType?: string) {
 export function recallMessage(messageId: number, currentIdentityType?: string) {
   return request.put<void>({
     url: `/api/sessions/messages/${messageId}/recall`,
+    params: currentIdentityType ? { currentIdentityType } : undefined
+  })
+}
+
+/**
+ * 获取或创建AI客服会话
+ */
+export function getAiServiceSession(currentIdentityType?: string) {
+  return request.get<SessionVO>({
+    url: '/api/ai/service/session',
+    params: currentIdentityType ? { currentIdentityType } : undefined
+  })
+}
+
+/**
+ * 发送AI客服消息
+ */
+export function sendAiServiceMessage(data: AiChatReq) {
+  return request.post<number>({
+    url: '/api/ai/service/send',
+    params: data
+  })
+}
+
+export function triggerFarmerAutoReply(sessionId: number) {
+  return request.post<string>({
+    url: '/api/ai/farmer/auto-reply',
+    params: { sessionId }
+  })
+}
+
+/**
+ * 转接人工客服
+ */
+export function transferToHuman(sessionId: number, currentIdentityType?: string) {
+  return request.post<void>({
+    url: `/api/sessions/${sessionId}/transfer-human`,
     params: currentIdentityType ? { currentIdentityType } : undefined
   })
 }
