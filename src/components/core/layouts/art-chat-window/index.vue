@@ -391,6 +391,7 @@
   import { uploadImage } from '@/api/upload'
   import { fetchGetProductList } from '@/api/product'
   import { fetchGetOrderList } from '@/api/order'
+  import { getAvatarUrl } from '@/utils/avatar'
   import type { MessageVO } from '@/types/api/chat'
   import ArtSessionList from './ArtSessionList.vue'
   import OrderDetailDrawer from '@/views/order/list/modules/order-detail-drawer.vue'
@@ -448,7 +449,7 @@
 
   const myAvatar = computed(() => {
     const avatar = userStore.info?.avatar
-    return avatar ? getImageUrl(avatar) : defaultAvatar
+    return avatar ? getAvatarUrl(avatar) : defaultAvatar
   })
 
   function getImageUrl(url: string | undefined): string {
@@ -509,7 +510,7 @@
     if (msg.isSelf) {
       return myAvatar.value
     }
-    return getImageUrl(msg.senderAvatar) || defaultAvatar
+    return getAvatarUrl(msg.senderAvatar) || defaultAvatar
   }
 
   function parseExtraData(extraData: string): any {

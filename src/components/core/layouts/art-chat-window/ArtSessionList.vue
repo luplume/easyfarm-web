@@ -97,6 +97,7 @@
 <script setup lang="ts">
   import { Search, ChatDotRound, Loading } from '@element-plus/icons-vue'
   import type { SessionVO } from '@/types/api/chat'
+  import { getAvatarUrl } from '@/utils/avatar'
   import defaultAvatar from '@/assets/images/avatar/avatar.webp'
 
   defineOptions({ name: 'ArtSessionList' })
@@ -123,16 +124,7 @@
       return '/service.png'
     }
     if (session.targetAvatar) {
-      if (
-        session.targetAvatar.startsWith('http://') ||
-        session.targetAvatar.startsWith('https://')
-      ) {
-        return session.targetAvatar
-      }
-      if (session.targetAvatar.startsWith('/')) {
-        return session.targetAvatar
-      }
-      return `/${session.targetAvatar}`
+      return getAvatarUrl(session.targetAvatar)
     }
     return defaultAvatar
   }
