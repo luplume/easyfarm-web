@@ -166,10 +166,6 @@ export const useChatStore = defineStore('chatStore', () => {
         senderType: currentIdentityType.value
       })
 
-      if (currentSession.value.targetType === 'AI_SYSTEM') {
-        pollAiReplyInChat(currentSession.value.id, Date.now())
-      }
-
       return true
     } catch (error) {
       console.error('发送消息失败:', error)
@@ -177,34 +173,6 @@ export const useChatStore = defineStore('chatStore', () => {
     } finally {
       sending.value = false
     }
-  }
-
-  function pollAiReplyInChat(sessionId: number, afterTimestamp: number): void {
-    let attempts = 0
-    const maxAttempts = 15
-    const interval = 2000
-
-    const timer = setInterval(async () => {
-      attempts++
-      if (attempts > maxAttempts) {
-        clearInterval(timer)
-        return
-      }
-
-      try {
-        const res = await getMessageList(sessionId, 1, 1, currentIdentityType.value)
-        const latestMsg = res.records?.[0]
-        if (latestMsg && latestMsg.senderType === 'AI_SYSTEM' && !latestMsg.isSelf) {
-          const existingIds = new Set(currentMessages.value.map((m) => m.id))
-          if (!existingIds.has(latestMsg.id)) {
-            currentMessages.value = [...currentMessages.value, latestMsg]
-          }
-          clearInterval(timer)
-        }
-      } catch {
-        // ignore polling errors
-      }
-    }, interval)
   }
 
   async function handleRecallMessage(messageId: number): Promise<boolean> {
@@ -242,40 +210,33 @@ export const useChatStore = defineStore('chatStore', () => {
     const sessionIndex = sessions.value.findIndex((s) => s.id === session.id)
     if (sessionIndex !== -1) {
       sessions.value[sessionIndex].unreadCount = 0
-      updateTotalUnread()
     }
+    refreshUnreadCount()
   }
 
   function onNewMessage(message: MessageVO): void {
     const existingIds = new Set(currentMessages.value.map((m) => m.id))
-    if (!existingIds.has(message.id) && currentSession.value?.id === message.sessionId) {
+    const isCurrentSession = currentSession.value?.id === message.sessionId
+
+    if (!existingIds.has(message.id) && isCurrentSession) {
       currentMessages.value.push(message)
       markAsRead(message.sessionId, currentIdentityType.value).catch(() => {})
-
-      const sessionIndex = sessions.value.findIndex((s) => s.id === message.sessionId)
-      if (sessionIndex !== -1) {
-        sessions.value[sessionIndex].lastMessage = message.content
-        sessions.value[sessionIndex].lastMessageType = message.msgType
-        sessions.value[sessionIndex].lastMessageTime = message.createdTime
-        if (!message.isSelf) {
-          sessions.value[sessionIndex].unreadCount =
-            (sessions.value[sessionIndex].unreadCount || 0) + 1
-        }
-      }
-    } else if (currentSession.value?.id !== message.sessionId) {
-      const sessionIndex = sessions.value.findIndex((s) => s.id === message.sessionId)
-      if (sessionIndex !== -1) {
-        sessions.value[sessionIndex].lastMessage = message.content
-        sessions.value[sessionIndex].lastMessageType = message.msgType
-        sessions.value[sessionIndex].lastMessageTime = message.createdTime
-        if (!message.isSelf) {
-          sessions.value[sessionIndex].unreadCount =
-            (sessions.value[sessionIndex].unreadCount || 0) + 1
-        }
-      }
     }
 
-    updateTotalUnread()
+    const sessionIndex = sessions.value.findIndex((s) => s.id === message.sessionId)
+    if (sessionIndex !== -1) {
+      sessions.value[sessionIndex].lastMessage = message.content
+      sessions.value[sessionIndex].lastMessageType = message.msgType
+      sessions.value[sessionIndex].lastMessageTime = message.createdTime
+      
+      if (!message.isSelf && !isCurrentSession) {
+        sessions.value[sessionIndex].unreadCount =
+          (sessions.value[sessionIndex].unreadCount || 0) + 1
+        updateTotalUnread()
+      }
+    } else if (!message.isSelf) {
+      refreshUnreadCount()
+    }
   }
 
   function onRecallMessage(messageId: number, sessionId: number): void {
@@ -379,8 +340,6 @@ export const useChatStore = defineStore('chatStore', () => {
         currentIdentityType: currentIdentityType.value
       })
 
-      pollAiReply(aiServiceSession.value!.id, userMessage.id)
-
       return true
     } catch (error) {
       console.error('发送AI客服消息失败:', error)
@@ -388,34 +347,6 @@ export const useChatStore = defineStore('chatStore', () => {
     } finally {
       aiServiceSending.value = false
     }
-  }
-
-  function pollAiReply(sessionId: number, afterMessageId: number): void {
-    let attempts = 0
-    const maxAttempts = 15
-    const interval = 2000
-
-    const timer = setInterval(async () => {
-      attempts++
-      if (attempts > maxAttempts) {
-        clearInterval(timer)
-        return
-      }
-
-      try {
-        const res = await getMessageList(sessionId, 1, 1, currentIdentityType.value)
-        const latestMsg = res.records?.[0]
-        if (latestMsg && latestMsg.id > afterMessageId && latestMsg.senderType === 'AI_SYSTEM') {
-          const existingIds = new Set(aiServiceMessages.value.map((m) => m.id))
-          if (!existingIds.has(latestMsg.id)) {
-            aiServiceMessages.value = [...aiServiceMessages.value, latestMsg]
-          }
-          clearInterval(timer)
-        }
-      } catch {
-        // ignore polling errors
-      }
-    }, interval)
   }
 
   function clearAiServiceSession(): void {

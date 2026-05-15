@@ -12,6 +12,7 @@
   import { toggleTransition } from './utils/ui/animation'
   import { checkStorageCompatibility } from './utils/storage'
   import { initializeTheme } from './hooks/core/useTheme'
+  import { useChatWebSocket } from './composables/useChatWebSocket'
 
   const userStore = useUserStore()
   const { language } = storeToRefs(userStore)
@@ -20,6 +21,8 @@
     zh: zh,
     en: en
   }
+
+  const { connect } = useChatWebSocket()
 
   onBeforeMount(() => {
     toggleTransition(true)
@@ -30,5 +33,8 @@
     checkStorageCompatibility()
     toggleTransition(false)
     systemUpgrade()
+    if (userStore.isLogin) {
+      connect()
+    }
   })
 </script>

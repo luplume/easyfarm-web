@@ -90,6 +90,9 @@ export function useChatWebSocket() {
       case 'RECALL':
         handleRecallMessage(msg.data)
         break
+      case 'READ':
+        handleReadMessage(msg.data)
+        break
       case 'AI_REPLY':
         handleAiReply(msg.data)
         break
@@ -97,22 +100,9 @@ export function useChatWebSocket() {
   }
 
   function handleNewMessage(data: any): void {
-    const currentSession = chatStore.currentSession
     const currentIdentityType = chatStore.currentIdentityType
 
-    let isSelf = false
-    if (currentSession && data.sessionId === currentSession.id) {
-      const isSenderSameTypeAsMe = data.senderType === currentIdentityType
-      const isSenderSameAsTarget =
-        data.senderId === currentSession.targetId && data.senderType === currentSession.targetType
-      isSelf = isSenderSameTypeAsMe && !isSenderSameAsTarget
-    } else {
-      isSelf = data.senderType === currentIdentityType
-    }
-
-    if (data.senderType === 'AI_SYSTEM') {
-      isSelf = false
-    }
+    const isSelf = data.senderType !== 'AI_SYSTEM' && data.senderType === currentIdentityType
 
     const message: MessageVO = {
       id: data.id,
@@ -136,6 +126,10 @@ export function useChatWebSocket() {
 
   function handleRecallMessage(data: any): void {
     chatStore.onRecallMessage(data.messageId, data.sessionId)
+  }
+
+  function handleReadMessage(data: any): void {
+    chatStore.refreshUnreadCount()
   }
 
   function handleAiReply(data: any): void {
